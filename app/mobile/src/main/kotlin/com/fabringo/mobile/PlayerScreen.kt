@@ -1,22 +1,33 @@
 package com.fabringo.mobile
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -32,13 +43,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,14 +61,20 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
@@ -63,17 +83,31 @@ import kotlin.math.floor
 
 private val TicketShape = RoundedCornerShape(18.dp)
 private val CellShape = RoundedCornerShape(6.dp)
+private val CompletedCellGold = Color(0xFF996600)
+private val MarkInk = Color(0xFF2B0E1B).copy(alpha = .30f)
 private val ScannedCardsSaver = listSaver<List<String>, String>(save = { it }, restore = { it })
+private data class TicketPalette(val rim: Color, val paper: Color, val marked: Color)
+
 private val TicketColors = listOf(
-    Color(0xFFB22B4D) to Color(0xFFFFF0EB),
-    Color(0xFF267253) to Color(0xFFF0F8E9),
-    Color(0xFFA65A1C) to Color(0xFFFFF2D8),
+    TicketPalette(Color(0xFFB22B4D), Color(0xFFFFF0EB), Color(0xFFAA3050)),
+    TicketPalette(Color(0xFF267253), Color(0xFFF0F8E9), Color(0xFF2F6D55)),
+    TicketPalette(Color(0xFFA65A1C), Color(0xFFFFF2D8), Color(0xFF965624)),
 )
 
 internal fun addedCardsLabel(count: Int) = if (count == 1) "1 cartilla agregada" else "$count cartillas agregadas"
 
+internal val BoxWithConstraintsScope.hasRoomForPlayerColumns: Boolean
+    get() = maxWidth >= 520.dp && maxWidth > maxHeight
+
 @Composable
 internal fun PlayerSetup(onBack: () -> Unit, start: (List<BingoCard>) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        PlayerSetupContent(hasRoomForPlayerColumns, onBack, start)
+    }
+}
+
+@Composable
+private fun PlayerSetupContent(wide: Boolean, onBack: () -> Unit, start: (List<BingoCard>) -> Unit) {
     var quantity by rememberSaveable { mutableIntStateOf(1) }
     var importing by rememberSaveable { mutableStateOf(false) }
     var usingCamera by rememberSaveable { mutableStateOf(false) }
@@ -92,7 +126,7 @@ internal fun PlayerSetup(onBack: () -> Unit, start: (List<BingoCard>) -> Unit) {
     BackHandler(importing) { goBack() }
 
     if (usingCamera) {
-        CardCamera(accepted.size, ::goBack) { text ->
+        CardCamera(accepted.size, wide, ::goBack) { text ->
             usingCamera = false
             notice = when (val scan = reviewCardScan(text, accepted)) {
                 is CardScan.Ready -> {
@@ -113,6 +147,7 @@ internal fun PlayerSetup(onBack: () -> Unit, start: (List<BingoCard>) -> Unit) {
             ScanReview(
                 card = review,
                 index = accepted.size,
+                wide = wide,
                 onBack = ::goBack,
                 onAdd = {
                     candidate?.let { text ->
@@ -129,10 +164,7 @@ internal fun PlayerSetup(onBack: () -> Unit, start: (List<BingoCard>) -> Unit) {
             )
             return
         }
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        val status: @Composable () -> Unit = {
             TextButton(onClick = ::goBack) { Text("Volver") }
             Text("Cartillas escaneadas", style = MaterialTheme.typography.headlineMedium, color = Gold, fontWeight = FontWeight.Black)
             if (accepted.isNotEmpty()) {
@@ -149,6 +181,8 @@ internal fun PlayerSetup(onBack: () -> Unit, start: (List<BingoCard>) -> Unit) {
             if (accepted.isEmpty() && notice == null) {
                 Text("Escanea el QR de una cartilla para empezar.", color = Ice)
             }
+        }
+        val actions: @Composable () -> Unit = {
             if (accepted.size < MaxCards) {
                 OutlinedButton(onClick = { notice = null; usingCamera = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(if (accepted.isEmpty()) "Escanear cartilla" else "Escanear siguiente")
@@ -160,15 +194,29 @@ internal fun PlayerSetup(onBack: () -> Unit, start: (List<BingoCard>) -> Unit) {
                 }
             }
         }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            if (wide) {
+                Row(
+                    Modifier.widthIn(max = 820.dp).fillMaxWidth().align(Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) { status() }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) { actions() }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    status()
+                    actions()
+                }
+            }
+        }
         return
     }
 
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        TextButton(onClick = onBack) { Text("Volver") }
-        Text("Jugador", style = MaterialTheme.typography.headlineLarge, color = Gold, fontWeight = FontWeight.Black)
-
+    val newCards: @Composable (Modifier) -> Unit = { modifier ->
         Column(
-            Modifier.fillMaxWidth().clip(TicketShape).background(Color(0xFF1A285A))
+            modifier.fillMaxWidth().clip(TicketShape).background(Color(0xFF1A285A))
                 .border(1.dp, Gold.copy(alpha = .68f), TicketShape).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -198,25 +246,62 @@ internal fun PlayerSetup(onBack: () -> Unit, start: (List<BingoCard>) -> Unit) {
                 Text("Generar cartillas", fontWeight = FontWeight.Bold)
             }
         }
+    }
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            HorizontalDivider(Modifier.weight(1f), color = BlueEdge.copy(alpha = .48f))
-            Text("o", color = Ice, style = MaterialTheme.typography.labelLarge)
-            HorizontalDivider(Modifier.weight(1f), color = BlueEdge.copy(alpha = .48f))
-        }
-
+    val importCards: @Composable (Modifier) -> Unit = { modifier ->
         Column(
-            Modifier.fillMaxWidth().clip(TicketShape).background(Color(0xFF142549))
+            modifier.fillMaxWidth().clip(TicketShape).background(Color(0xFF142549))
                 .border(1.dp, BlueEdge, TicketShape).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text("Cartillas con QR", color = Ice, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text("Escanea y confirma una cartilla a la vez.", color = Ice)
+            if (wide) Spacer(Modifier.weight(1f))
             OutlinedButton(onClick = {
                 importing = true
                 usingCamera = accepted.isEmpty()
             }, modifier = Modifier.fillMaxWidth()) {
                 Text(if (accepted.isEmpty()) "Escanear QR" else "Continuar escaneo (${accepted.size})")
+            }
+        }
+    }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = if (wide) 8.dp else 20.dp),
+        verticalArrangement = Arrangement.spacedBy(if (wide) 10.dp else 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val title: @Composable () -> Unit = {
+            Text("Jugador", style = if (wide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineLarge,
+                color = Gold, fontWeight = FontWeight.Black)
+        }
+        if (wide) {
+            Row(
+                Modifier.widthIn(max = 880.dp).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onBack) { Text("Volver") }
+                title()
+            }
+            Row(
+                Modifier.widthIn(max = 880.dp).fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                newCards(Modifier.weight(1f).fillMaxHeight())
+                importCards(Modifier.weight(1f).fillMaxHeight())
+            }
+        } else {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                TextButton(onClick = onBack) { Text("Volver") }
+                title()
+                newCards(Modifier)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    HorizontalDivider(Modifier.weight(1f), color = BlueEdge.copy(alpha = .48f))
+                    Text("o", color = Ice, style = MaterialTheme.typography.labelLarge)
+                    HorizontalDivider(Modifier.weight(1f), color = BlueEdge.copy(alpha = .48f))
+                }
+                importCards(Modifier)
             }
         }
     }
@@ -226,23 +311,39 @@ internal fun PlayerSetup(onBack: () -> Unit, start: (List<BingoCard>) -> Unit) {
 private fun ScanReview(
     card: BingoCard,
     index: Int,
+    wide: Boolean,
     onBack: () -> Unit,
     onAdd: () -> Unit,
     onRescan: () -> Unit,
 ) {
+    val title: @Composable () -> Unit = {
+        Text("Revisa la cartilla ${index + 1}", color = Gold, fontWeight = FontWeight.Black,
+            style = if (wide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium)
+        Text("Comprueba los números antes de agregarla.", color = Ice)
+    }
+    val actions: @Composable () -> Unit = {
+        Button(onClick = onAdd, modifier = Modifier.widthIn(max = 450.dp).fillMaxWidth()) {
+            Text("Agregar cartilla", fontWeight = FontWeight.Bold)
+        }
+        TextButton(onClick = onRescan) { Text("Descartar y escanear otra", color = Ice) }
+    }
+    if (wide) {
+        PlayerTicketAndControls(
+            controls = {
+                TextButton(onClick = onBack) { Text("Volver") }
+                title()
+                actions()
+            },
+        ) { Ticket(card, index, compact = true, modifier = Modifier.widthIn(max = 370.dp)) }
+        return
+    }
     Column(Modifier.fillMaxSize()) {
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             TextButton(onClick = onBack) { Text("Volver") }
-            Text(
-                "Revisa la cartilla ${index + 1}",
-                color = Gold,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Black,
-            )
-            Text("Comprueba los números antes de agregarla.", color = Ice)
+            title()
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Ticket(card, index, modifier = Modifier.widthIn(max = 450.dp))
             }
@@ -253,54 +354,166 @@ private fun ScanReview(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Button(onClick = onAdd, modifier = Modifier.widthIn(max = 450.dp).fillMaxWidth()) {
-                    Text("Agregar cartilla", fontWeight = FontWeight.Bold)
-                }
-                TextButton(onClick = onRescan) { Text("Descartar y escanear otra", color = Ice) }
+                actions()
             }
         }
     }
 }
 
 @Composable
-internal fun PlayerGame(session: Session.Player, onEnd: () -> Unit, onMarkCard: (Int, Int) -> Unit) {
-    val listState = rememberLazyListState()
-    val total = session.cards.size
-    var openQr by rememberSaveable { mutableStateOf<Int?>(null) }
-    Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Column {
-                Text("Mis cartillas", color = Gold, fontWeight = FontWeight.Black, fontSize = 25.sp)
-                Text(if (total == 1) "1 cartilla en juego" else "$total cartillas en juego", color = Ice)
-            }
-            TextButton(onClick = onEnd) { Text("Terminar") }
-        }
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            state = listState,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+private fun PlayerTicketAndControls(
+    controls: @Composable () -> Unit,
+    ticket: @Composable () -> Unit,
+) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.widthIn(max = 840.dp).fillMaxSize().padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            itemsIndexed(session.cards, key = { _, card -> card.qrText }) { index, card ->
-                Ticket(
-                    card = card, index = index, footer = "Cartilla ${index + 1} de $total",
-                    onQr = { openQr = index },
-                ) { position -> onMarkCard(index, position) }
+            Column(
+                Modifier.weight(0.8f).verticalScroll(rememberScrollState()).clip(TicketShape)
+                    .background(Navy).border(1.dp, BlueEdge.copy(alpha = .45f), TicketShape).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) { controls() }
+            Column(
+                Modifier.weight(1.2f).verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) { ticket() }
+        }
+    }
+}
+
+@Composable
+internal fun PlayerGame(session: Session.Player, onEnd: () -> Unit, onMarkCard: (Int, Int) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        PlayerGameContent(session, hasRoomForPlayerColumns, onEnd, onMarkCard)
+    }
+}
+
+@Composable
+private fun PlayerGameContent(session: Session.Player, wide: Boolean, onEnd: () -> Unit, onMarkCard: (Int, Int) -> Unit) {
+    val total = session.cards.size
+    var currentCard by rememberSaveable { mutableIntStateOf(0) }
+    var openQr by rememberSaveable { mutableStateOf<Int?>(null) }
+    val count = if (total == 1) "1 cartilla en juego" else "$total cartillas en juego"
+    val gameTicket: @Composable (Int, BingoCard, Modifier, Dp) -> Unit = { index, card, modifier, minCellHeight ->
+        Ticket(
+            card = card,
+            index = index,
+            modifier = modifier,
+            footer = "Cartilla ${index + 1} de $total",
+            compact = wide,
+            minCellHeight = minCellHeight,
+            onQr = {
+                currentCard = index
+                openQr = index
+            },
+        ) { position ->
+            currentCard = index
+            onMarkCard(index, position)
+        }
+    }
+
+    key(wide) {
+        val listState = rememberLazyListState(initialFirstVisibleItemIndex = currentCard)
+        LaunchedEffect(listState) {
+            snapshotFlow {
+                if (!listState.isScrollInProgress) return@snapshotFlow null
+                val viewport = listState.layoutInfo
+                viewport.visibleItemsInfo.maxByOrNull { item ->
+                    minOf(item.offset + item.size, viewport.viewportEndOffset) -
+                        maxOf(item.offset, viewport.viewportStartOffset)
+                }?.index
+            }.collect { index -> if (index != null) currentCard = index }
+        }
+        Column(
+            Modifier.fillMaxSize().padding(if (wide) 0.dp else 14.dp),
+            verticalArrangement = Arrangement.spacedBy(if (wide) 0.dp else 12.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = if (wide) 16.dp else 0.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (wide) {
+                    Text(count, color = Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                } else {
+                    Column {
+                        Text("Mis cartillas", color = Gold, fontWeight = FontWeight.Black, fontSize = 25.sp)
+                        Text(count, color = Ice)
+                    }
+                }
+                TextButton(onClick = onEnd) { Text("Terminar") }
+            }
+            if (wide) {
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    val cardWidth = (maxWidth / 2.35f).coerceIn(252.dp, 330.dp)
+                    // Reserve space for the column letters, footer, and outer margins.
+                    val cellHeight = ((maxHeight - 68.dp) / 5).coerceIn(44.dp, 48.dp)
+                    LazyRow(
+                        modifier = Modifier.fillMaxSize(),
+                        state = listState,
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        itemsIndexed(session.cards, key = { _, card -> card.qrText }) { index, card ->
+                            gameTicket(index, card, Modifier.width(cardWidth).verticalScroll(rememberScrollState()), cellHeight)
+                        }
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    state = listState,
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    itemsIndexed(session.cards, key = { _, card -> card.qrText }) { index, card ->
+                        gameTicket(index, card, Modifier, 48.dp)
+                    }
+                }
             }
         }
     }
 
     openQr?.let { index ->
-        AlertDialog(
-            onDismissRequest = { openQr = null },
-            title = { Text("QR de la cartilla ${index + 1}") },
-            text = {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    QrCode(session.cards[index].qrText, Modifier.fillMaxWidth(.93f))
+        val close = { openQr = null }
+        if (wide) {
+            Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+                BoxWithConstraints(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
+                    val codeSize = minOf(280.dp, maxHeight - 24.dp, maxWidth * .48f).coerceAtLeast(1.dp)
+                    Surface(shape = TicketShape) {
+                        Row(
+                            Modifier.padding(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            QrCode(session.cards[index].qrText, Modifier.size(codeSize))
+                            Column(
+                                Modifier.widthIn(max = 180.dp).verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text("QR de la cartilla ${index + 1}", style = MaterialTheme.typography.titleLarge)
+                                TextButton(onClick = close) { Text("Cerrar") }
+                            }
+                        }
+                    }
                 }
-            },
-            confirmButton = { TextButton(onClick = { openQr = null }) { Text("Cerrar") } },
-        )
+            }
+        } else {
+            AlertDialog(
+                onDismissRequest = close,
+                title = { Text("QR de la cartilla ${index + 1}") },
+                text = {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        QrCode(session.cards[index].qrText, Modifier.fillMaxWidth(.93f))
+                    }
+                },
+                confirmButton = { TextButton(onClick = close) { Text("Cerrar") } },
+            )
+        }
     }
 }
 
@@ -310,78 +523,140 @@ private fun Ticket(
     index: Int,
     modifier: Modifier = Modifier,
     footer: String? = null,
+    compact: Boolean = false,
+    minCellHeight: Dp = 48.dp,
     onQr: (() -> Unit)? = null,
     onMark: ((Int) -> Unit)? = null,
 ) {
-    val (rim, paper) = TicketColors[index % TicketColors.size]
+    val (rim, ticketPaper, markedPaper) = TicketColors[index % TicketColors.size]
+    val remaining = if (footer != null) card.remainingForFullCard else null
+    val completed = remaining == 0
+    val frame = if (completed) Gold else rim
+    val paper = if (completed) Color(0xFFFFF6E0) else ticketPaper
+    val markedFill = if (completed) CompletedCellGold else markedPaper
+    val frameShade = if (completed) Color(0xFFB77A27) else Color(0xFF241930)
+    val frameText = if (completed) BallInk else Color.White
+    val header = if (remaining != null && !completed) Modifier.background(frame) else Modifier
+    val inCarousel = compact && footer != null
+    val padding = if (inCarousel) 3.dp else if (compact) 6.dp else 8.dp
+    val gap = if (inCarousel) 1.5.dp else if (compact) 3.dp else 4.dp
+    val minLetterHeight = if (inCarousel) 22.dp else if (compact) 24.dp else 35.dp
     Column(
         modifier.fillMaxWidth().clip(TicketShape)
-            .background(Brush.verticalGradient(listOf(rim, Color(0xFF241930))))
-            .border(1.dp, rim, TicketShape).padding(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .background(Brush.verticalGradient(listOf(frame, frameShade)))
+            .border(1.dp, frame, TicketShape).padding(padding),
+        verticalArrangement = Arrangement.spacedBy(gap),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth().then(header), horizontalArrangement = Arrangement.spacedBy(gap)) {
             BingoLetters.forEach { letter ->
-                Box(Modifier.weight(1f).heightIn(min = 35.dp), contentAlignment = Alignment.Center) {
-                    Text(letter.toString(), fontSize = 24.sp, lineHeight = 27.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Box(Modifier.weight(1f).heightIn(min = minLetterHeight), contentAlignment = Alignment.Center) {
+                    Text(letter.toString(), fontSize = if (compact) 19.sp else 24.sp,
+                        lineHeight = if (compact) 22.sp else 27.sp, fontWeight = FontWeight.Black, color = frameText)
                 }
             }
         }
         for (row in 0..4) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                 for (column in 0..4) {
                     val position = row * 5 + column
-                    val cell = Modifier.weight(1f).heightIn(min = 48.dp).clip(CellShape).background(paper)
+                    val cell = Modifier.weight(1f).heightIn(min = minCellHeight).clip(CellShape)
                     if (card.numbers[position] == 0) {
-                        Box(cell, contentAlignment = Alignment.Center) {
-                            val qrSize = Modifier.size(39.dp)
-                            if (onQr == null) {
-                                QrCode(card.qrText, qrSize)
-                            } else {
-                                TextButton(onClick = onQr, contentPadding = PaddingValues(0.dp)) {
-                                    QrCode(card.qrText, qrSize.semantics { contentDescription = "Ampliar código QR de la cartilla" })
-                                }
-                            }
+                        val qrCell = if (onQr == null) cell else cell.clickable(role = Role.Button, onClick = onQr)
+                            .semantics { contentDescription = "Ampliar código QR de la cartilla" }
+                        Box(qrCell.background(paper), contentAlignment = Alignment.Center) {
+                            QrCode(card.qrText, Modifier.size(if (inCarousel) 35.dp else 39.dp))
                         }
                     } else {
                         val marked = position in card.marks
+                        val numberCell = if (marked) {
+                            cell.background(markedFill).border(1.5.dp, Color.White, CellShape)
+                        } else {
+                            cell.background(paper)
+                        }
                         Box(
-                            if (onMark == null) cell else cell.toggleable(
+                            if (onMark == null) numberCell else numberCell.toggleable(
                                 value = marked, role = Role.Checkbox, onValueChange = { onMark(position) },
                             ),
                             contentAlignment = Alignment.Center,
                         ) {
                             if (marked) {
                                 Canvas(Modifier.matchParentSize().padding(4.dp)) {
-                                    val ink = rim.copy(alpha = .78f)
-                                    drawLine(ink, Offset.Zero, Offset(size.width, size.height), 4.dp.toPx(), StrokeCap.Round)
-                                    drawLine(ink, Offset(0f, size.height), Offset(size.width, 0f), 4.dp.toPx(), StrokeCap.Round)
+                                    drawLine(MarkInk, Offset.Zero, Offset(size.width, size.height), 3.dp.toPx(), StrokeCap.Round)
+                                    drawLine(MarkInk, Offset(0f, size.height), Offset(size.width, 0f), 3.dp.toPx(), StrokeCap.Round)
                                 }
                             }
-                            Text(card.numbers[position].toString(), color = BallInk, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                            Text(
+                                card.numbers[position].toString(),
+                                color = if (marked) Color.White else BallInk,
+                                fontSize = 22.sp, fontWeight = FontWeight.Black,
+                            )
                         }
                     }
                 }
             }
         }
-        if (footer != null) {
+        if (footer != null && remaining != null) {
             val showQrLink = card.numbers[FreeCell] != 0 && onQr != null
+            val footerStyle = if (inCarousel) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge
             Row(
-                Modifier.fillMaxWidth().clip(CellShape).background(rim.copy(alpha = .30f)).padding(horizontal = 10.dp),
-                horizontalArrangement = Arrangement.Center,
+                Modifier.fillMaxWidth().clip(CellShape)
+                    .background(frame).padding(horizontal = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                Box(Modifier.weight(1.15f), contentAlignment = Alignment.CenterStart) {
+                    TicketProgress(remaining, frameText, footerStyle)
+                }
+                if (showQrLink && inCarousel) {
+                    Text(
+                        "Ver QR", color = frameText, style = footerStyle,
+                        modifier = Modifier.clickable(role = Role.Button, onClick = onQr).padding(horizontal = 4.dp, vertical = 3.dp),
+                    )
+                } else if (showQrLink) {
+                    TextButton(onClick = onQr) { Text("Ver QR", color = frameText) }
+                }
                 Text(
                     footer,
-                    modifier = (if (showQrLink) Modifier.weight(1f) else Modifier).padding(vertical = 8.dp),
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f).padding(vertical = if (inCarousel) 3.dp else 8.dp),
+                    color = frameText,
+                    style = footerStyle,
                     fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.End,
                 )
-                if (showQrLink) TextButton(onClick = onQr) { Text("Ver QR", color = Ice) }
             }
         }
     }
+}
+
+@Composable
+private fun TicketProgress(remaining: Int, color: Color, style: TextStyle) {
+    var previous by remember { mutableIntStateOf(remaining) }
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(remaining) {
+        val enteringLastNumber = previous == 2 && remaining == 1
+        previous = remaining
+        scale.snapTo(1f)
+        if (enteringLastNumber) {
+            scale.animateTo(1.08f, tween(160))
+            scale.animateTo(1f, tween(240))
+        }
+    }
+    val label = when (remaining) {
+        0 -> "✓ Cartilla completa"
+        1 -> "Falta 1"
+        in 2..5 -> "Faltan $remaining"
+        else -> return
+    }
+    Text(
+        label,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.graphicsLayer {
+            scaleX = scale.value
+            scaleY = scale.value
+        },
+        color = color,
+        style = style,
+        fontWeight = if (remaining <= 1) FontWeight.Black else FontWeight.SemiBold,
+    )
 }
 
 @Composable

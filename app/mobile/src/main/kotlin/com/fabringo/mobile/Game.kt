@@ -54,6 +54,7 @@ internal sealed interface Session {
 
 internal data class BingoCard(val numbers: List<Int>, val marks: Set<Int> = emptySet()) {
     val qrText: String get() = numbers.joinToString("") { it.toString().padStart(2, '0') }
+    val remainingForFullCard: Int get() = numbers.indices.count { numbers[it] != 0 && it !in marks }
 
     fun toggle(position: Int): BingoCard = copy(
         marks = if (position in marks) marks - position else marks + position,

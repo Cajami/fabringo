@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -142,7 +143,7 @@ private fun Fabringo(
 ) {
     var setup by rememberSaveable { mutableStateOf(Setup.Home) }
     var showHostNotice by rememberSaveable { mutableStateOf(false) }
-    var askToEnd by remember { mutableStateOf(false) }
+    var askToEnd by rememberSaveable { mutableStateOf(false) }
     val back = {
         if (session != null) askToEnd = true else setup = Setup.Home
     }
@@ -196,21 +197,24 @@ private fun Fabringo(
 
 @Composable
 private fun Welcome(onHost: () -> Unit, onPlayer: () -> Unit) {
+    val context = LocalContext.current
+    val versionName = remember(context) {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    }
+    var showPrivacy by rememberSaveable { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val compactHeight = maxHeight < 440.dp
-        Column(
-            Modifier.widthIn(max = 480.dp).fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(if (compactHeight) 6.dp else 12.dp),
-        ) {
+        val wide = hasRoomForPlayerColumns
+        val branding: @Composable () -> Unit = {
             Image(
                 painter = painterResource(R.drawable.fabringo_welcome_logo),
                 contentDescription = "Fabringo",
-                modifier = Modifier.fillMaxWidth().heightIn(max = if (compactHeight) 134.dp else 258.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(max = if (wide) 220.dp else if (compactHeight) 134.dp else 258.dp),
                 contentScale = ContentScale.Fit,
             )
             Text("Bingo de 75 bolas", color = Ice)
+        }
+        val roles: @Composable () -> Unit = {
             WelcomeRole(
                 title = "Anfitrión",
                 detail = "Sorteo en desarrollo",
@@ -225,7 +229,48 @@ private fun Welcome(onHost: () -> Unit, onPlayer: () -> Unit) {
                 emphasized = true,
                 onClick = onPlayer,
             )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = { showPrivacy = true }) { Text("Privacidad", color = Ice) }
+                if (!versionName.isNullOrBlank()) {
+                    Text("Versión $versionName", color = Ice.copy(alpha = .82f), style = MaterialTheme.typography.labelMedium)
+                }
+            }
         }
+        if (wide) {
+            Row(
+                Modifier.widthIn(max = 960.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { branding() }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) { roles() }
+            }
+        } else {
+            Column(
+                Modifier.widthIn(max = 480.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(if (compactHeight) 6.dp else 12.dp),
+            ) {
+                branding()
+                roles()
+            }
+        }
+    }
+    if (showPrivacy) {
+        val policy = remember(context) {
+            context.assets.open("privacidad.txt").bufferedReader().use { it.readText() }.substringAfter('\n').trim()
+        }
+        AlertDialog(
+            onDismissRequest = { showPrivacy = false },
+            title = { Text("Política de privacidad") },
+            text = { Text(policy, modifier = Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = { TextButton(onClick = { showPrivacy = false }) { Text("Cerrar") } },
+        )
     }
 }
 

@@ -1,27 +1,71 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application") version "9.0.1"
     id("org.jetbrains.kotlin.plugin.compose") version "2.2.10"
 }
+
+val releasePropertiesFile = file(
+    providers.environmentVariable("FABRINGO_SIGNING_PROPERTIES").orElse("key.properties").get(),
+)
+val releaseProperties = Properties().apply {
+    if (releasePropertiesFile.isFile) releasePropertiesFile.inputStream().use { load(it) }
+}
+val releaseStoreFile = releaseProperties.getProperty("storeFile")
+    ?.takeIf { it.isNotBlank() }
+    ?.let { releasePropertiesFile.parentFile.resolve(it) }
+val releaseSigningReady = releaseStoreFile?.isFile == true &&
+    listOf("storePassword", "keyAlias", "keyPassword").all {
+        !releaseProperties.getProperty(it).isNullOrBlank()
+    }
 
 android {
     namespace = "com.fabringo.mobile"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.fabringo.mobile"
+        applicationId = "com.cajami.fabringo"
         minSdk = 24
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.1.7"
+        versionCode = 10
+        versionName = "0.1.9"
     }
 
     buildFeatures { compose = true }
+
+    signingConfigs {
+        if (releaseSigningReady) {
+            create("playUpload") {
+                storeFile = releaseStoreFile
+                storePassword = releaseProperties.getProperty("storePassword")
+                keyAlias = releaseProperties.getProperty("keyAlias")
+                keyPassword = releaseProperties.getProperty("keyPassword")
+            }
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            if (releaseSigningReady) signingConfig = signingConfigs.getByName("playUpload")
+        }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+val verifyReleaseSigning by tasks.registering {
+    doLast {
+        check(releaseSigningReady) {
+            "Configura FABRINGO_SIGNING_PROPERTIES o key.properties con un almacén de claves de subida válido."
+        }
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn(verifyReleaseSigning)
+}
+
 kotlin {
     jvmToolchain(21)
     compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)

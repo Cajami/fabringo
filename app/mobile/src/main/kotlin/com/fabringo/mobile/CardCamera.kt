@@ -21,12 +21,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -63,7 +67,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 @Composable
-internal fun CardCamera(count: Int, onBack: () -> Unit, onResult: (String) -> Unit) {
+internal fun CardCamera(count: Int, wide: Boolean, onBack: () -> Unit, onResult: (String) -> Unit) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     fun hasPermission() = ContextCompat.checkSelfPermission(
@@ -88,9 +92,11 @@ internal fun CardCamera(count: Int, onBack: () -> Unit, onResult: (String) -> Un
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val canScan = hasCamera && granted
+    val instructions: @Composable () -> Unit = {
         TextButton(onClick = onBack) { Text("Volver") }
-        Text("Escanear cartilla", color = Gold, fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineMedium)
+        Text("Escanear cartilla", color = Gold, fontWeight = FontWeight.Black,
+            style = if (wide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium)
         if (count > 0) Text(addedCardsLabel(count), color = Ice)
         when {
             !hasCamera -> Text("Este dispositivo no tiene una cámara disponible.", color = Ice)
@@ -101,10 +107,22 @@ internal fun CardCamera(count: Int, onBack: () -> Unit, onResult: (String) -> Un
                     context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
                 }) { Text("Abrir ajustes") }
             }
-            else -> {
-                Text("Coloca el QR de la cartilla dentro del recuadro.", color = Ice)
-                CameraPreview(onResult, Modifier.weight(1f).fillMaxWidth())
+            else -> Text("Coloca el QR de la cartilla dentro del recuadro.", color = Ice)
+        }
+    }
+    if (wide && canScan) {
+        Row(Modifier.fillMaxSize().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(.75f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                instructions()
             }
+            CameraPreview(onResult, Modifier.weight(1.25f).fillMaxSize())
+        }
+    } else {
+        val layout = Modifier.fillMaxSize().padding(16.dp)
+        Column(if (canScan) layout else layout.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            instructions()
+            if (canScan) CameraPreview(onResult, Modifier.weight(1f).fillMaxWidth())
         }
     }
 }
@@ -180,12 +198,12 @@ private fun CameraPreview(onResult: (String) -> Unit, modifier: Modifier) {
     }
 
     val panel = RoundedCornerShape(18.dp)
-    Box(modifier.clip(panel).background(Color.Black).border(1.dp, BlueEdge, panel), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier.clip(panel).background(Color.Black).border(1.dp, BlueEdge, panel), contentAlignment = Alignment.Center) {
         if (problem) {
             Text("No se pudo abrir la cámara. Vuelve a intentarlo.", color = Ice, modifier = Modifier.padding(18.dp))
         } else {
             AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
-            Box(Modifier.fillMaxWidth(.67f).aspectRatio(1f).border(2.dp, Gold, RoundedCornerShape(14.dp)))
+            Box(Modifier.size(minOf(maxWidth * .67f, maxHeight * .75f)).border(2.dp, Gold, RoundedCornerShape(14.dp)))
         }
     }
 }

@@ -1,6 +1,6 @@
 # Fabringo
 
-Fabringo comienza con bingo de 75 bolas y cartillas de 5 × 5 con columnas B, I, N, G y O. Una sola app móvil de Android permite elegir **Anfitrión** o **Jugador** al entrar. El Anfitrión también puede dirigir el sorteo desde la app instalable en TV o usar su móvil con envío opcional a Chromecast.
+Fabringo es una app Android de bingo de 75 bolas con cartillas de 5 × 5 y columnas B, I, N, G y O. El modo **Jugador** permite generar, importar y marcar cartillas. El modo **Anfitrión** está en desarrollo. El sorteo en TV y la duplicación por Chromecast forman parte del alcance previsto.
 
 ## Bases del juego
 
@@ -120,9 +120,13 @@ Diagnóstico del 22 de noviembre de 2026.
 
 El código Android está en `app/mobile`. La primera entrega usa Kotlin y Jetpack Compose para móvil. La aplicación de TV se desarrollará con Compose for TV. La ruta `app/web` se reserva para una etapa posterior. [Gráficos en Compose](https://developer.android.com/develop/ui/compose/graphics/draw/overview) · [Compose for TV](https://developer.android.com/training/tv/playback/compose)
 
-Esta entrega permite elegir **Anfitrión** o **Jugador**. Incluye las partidas independientes, el selector visual de patrones, el sorteo manual o automático con pausa, el ánfora animada y el tablero de bolas. El Jugador elige entre dos secciones. En **Cartillas nuevas**, ajusta la cantidad de una a diez con los botones − y + y pulsa **Generar cartillas**. En **Cartillas con QR**, pulsa **Escanear QR** para importar sus cartillas. En el recorrido de escaneo, revisa cada cartilla y pulsa **Agregar cartilla** para sumarla al contador. Puede escanear otra o elegir **Empezar a jugar** con las confirmadas. Todas se marcan manualmente con una X gruesa y tienen una vista de QR ampliado. La partida se guarda en el dispositivo y se elimina al terminar. Al regresar a un sorteo automático, el Anfitrión puede reanudarlo desde su estado guardado.
+La versión 0.1.9 ofrece el modo **Jugador**. En **Cartillas nuevas**, se elige la cantidad de una a diez con los botones − y + y se pulsa **Generar cartillas**. En **Cartillas con QR**, se pulsa **Escanear QR**, se revisa cada cartilla y se pulsa **Agregar cartilla** para sumarla al contador. El jugador puede escanear otra o elegir **Empezar a jugar** con las confirmadas. Todas se marcan manualmente y tienen una vista de QR ampliado. La partida se guarda en el dispositivo y se elimina al terminar.
 
-Desde la versión móvil 0.1.5, el botón **Anfitrión** de la pantalla de inicio muestra un aviso de que el modo está en desarrollo. Desde **Jugador** se pueden generar y escanear cartillas. Las partidas activas que ya estén guardadas se pueden recuperar.
+En horizontal, cuando hay espacio para dos columnas, **Cartillas nuevas** y **Cartillas con QR** aparecen lado a lado con la misma altura. Durante la partida, arriba se muestran el total de cartillas y **Terminar**. Debajo, las cartillas se recorren deslizando a los lados y cada una muestra su posición en el pie, por ejemplo **Cartilla 2 de 3**. El QR se abre desde el centro libre o desde el pie si el centro contiene un número. Al girar se mantienen las marcas y la referencia a la cartilla consultada. El escáner deja la cámara junto a las instrucciones y la revisión muestra la cartilla junto a las acciones de confirmación.
+
+En cartón lleno, el pie de cada cartilla muestra el número de casillas pendientes a la izquierda desde **Faltan 5** y mantiene la posición de la cartilla a la derecha. **Falta 1** da un pulso breve al marcar el penúltimo número. El centro libre ya cuenta como cubierto y un centro importado con número se marca como las demás casillas. En las cartillas coral, jade y ámbar, el encabezado y el pie comparten color. Las casillas pendientes tienen fondo claro y número oscuro. Al marcarlas, el fondo toma un tono de la cartilla y el número y el borde interior se ven en blanco. La X completa es semitransparente. Cuando se marcan todos los números, aparece **✓ Cartilla completa** y la cartilla se vuelve dorada. Las casillas marcadas pasan a fondo dorado y conservan el número blanco, la X completa y el borde blanco. Al quitar una marca vuelve la presentación de la cartilla en juego.
+
+Desde la versión móvil 0.1.5, el botón **Anfitrión** de la pantalla de inicio muestra un aviso de que el modo está en desarrollo. El código del prototipo conserva el selector de patrones, el sorteo manual o automático con pausa, el ánfora animada y el tablero de bolas. Las partidas activas que ya estén guardadas se pueden recuperar.
 
 Quedan pendientes la verificación del bingo con la cámara del Anfitrión, las partidas vinculadas por Firebase y la app para TV. La duplicación de pantalla y audio en Chromecast requiere una prueba con el equipo físico.
 
@@ -134,6 +138,37 @@ $env:JAVA_HOME = 'C:/Program Files/Android/Android Studio1/jbr'
 ```
 
 El proyecto fija Gradle 9.1.0, Android Gradle Plugin 9.0.1 y Compose BOM 2025.08.00. La APK de depuración se genera en `app/mobile/build/outputs/apk/debug/Fabringo-debug.apk`. Se verificaron la compilación, la firma de depuración y la codificación y lectura de 200 QR generados con cartillas de prueba. Las pruebas de uso de la aplicación, incluida la lectura con cámara, quedan pendientes en el Android físico del usuario. [Compatibilidad de Android Gradle Plugin 9.0.1](https://developer.android.com/build/releases/agp-9-0-0-release-notes)
+
+### Release para Google Play
+
+La versión preparada para Google Play es **Fabringo 0.1.9**, `versionCode 10`, con identificador `com.cajami.fabringo`, Android mínimo API 24 y objetivo API 36. El AAB se firma con la clave de subida configurada localmente. Play App Signing se configura por aplicación y Google usa la clave de firma configurada para distribuir los APK de Fabringo. [Firma de aplicaciones](https://developer.android.com/studio/publish/app-signing) · [Requisitos de nivel de API](https://support.google.com/googleplay/android-developer/answer/11926878)
+
+Desde `app/mobile`, en PowerShell:
+
+```powershell
+$env:JAVA_HOME = 'C:/Program Files/Android/Android Studio1/jbr'
+$env:FABRINGO_SIGNING_PROPERTIES = 'C:/ruta/local/de/firma/key.properties'
+.\gradlew.bat --no-configuration-cache bundleRelease lintRelease
+Remove-Item Env:FABRINGO_SIGNING_PROPERTIES
+```
+
+El comando lee el archivo de firma en su ubicación original. Cada equipo puede apuntar `FABRINGO_SIGNING_PROPERTIES` a su archivo de propiedades o mantener un `key.properties` local en `app/mobile`. Los cuatro campos son `storeFile`, `storePassword`, `keyAlias` y `keyPassword`. Una ruta de almacén relativa se interpreta desde la carpeta del archivo de propiedades. El AAB se genera en `app/mobile/build/outputs/bundle/release/Fabringo-release.aab`. Para la entrega 0.1.9, la copia que se sube a Play Console es `app/mobile/build/outputs/bundle/release/Fabringo-0.1.9-10.aab`. Los archivos de firma y los binarios de compilación están excluidos de Git.
+
+La pantalla de inicio muestra la versión instalada junto a **Privacidad** en vertical y horizontal. El texto de privacidad está en `app/mobile/src/main/assets/privacidad.txt` y describe el uso de la cámara y el guardado local de cartillas y marcas de la partida activa. La URL pública para la ficha está disponible en GitHub Pages. [Política de privacidad de Fabringo](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/)
+
+Para 0.1.9 se ejecutaron `bundleRelease`, `assembleRelease` y `lintRelease`. Se verificaron el identificador, las versiones y los niveles de API del manifiesto del AAB, así como la coincidencia del certificado de subida con 0.1.8. La entrega incluye la navegación horizontal entre cartillas, los avisos de cartón lleno, las marcas de mayor contraste y la versión visible en el inicio.
+
+Los recursos de la ficha se prepararon en `work/`:
+
+| Recurso | Archivo local | Formato |
+| --- | --- | --- |
+| Ícono | `work/fabringo-icono-google-play.png` | PNG de 512 × 512 px |
+| Gráfico de funciones | `work/fabringo-grafico-google-play.png` | PNG de 1024 × 500 px |
+| Capturas de teléfono | `work/capturas-telefono-play-store/001.png` a `005.png` | PNG de 765 × 1360 px (9:16) |
+
+Las capturas se ajustaron con relleno sin cambiar los píxeles de la pantalla. El ícono y el gráfico incorporan ilustraciones generadas con IA. La captura 001 muestra el logo generado con IA como elemento principal. Las capturas 002 a 005 solo recibieron relleno. Queda pendiente obtener capturas de tablet física si se agregan a la ficha. [Recursos gráficos](https://support.google.com/googleplay/android-developer/answer/9866151) · [Declaración de recursos de IA](https://support.google.com/googleplay/android-developer/answer/17262077?hl=es-419)
+
+Las notas de la primera versión se prepararon en `en-US` y describen la generación de hasta diez cartillas, el escaneo de QR compatibles, el marcado manual y el guardado automático sin conexión. El envío a revisión, el estado de Seguridad de los datos y la pista de distribución se deben corroborar en Play Console. [Contenido y revisión](https://support.google.com/googleplay/android-developer/answer/9859455)
 
 ## Skills del proyecto
 
@@ -147,10 +182,10 @@ Los roles se muestran como tarjetas táctiles. **Anfitrión** lleva un micrófon
 
 La dirección visual sigue la referencia compartida, con un escenario azul profundo iluminado en azul y violeta, un ánfora de acabado brillante con bolas de colores y una bola principal con luz dorada. Los cinco encabezados del tablero se distinguen por letra y color. Las dos vistas aparecen juntas en la referencia. En el móvil, cada persona entra a la vista de su rol y la TV muestra la vista del Anfitrión.
 
-Las cartillas del Jugador usan **coral**, **verde jade** y **ámbar** para los bordes iluminados y encabezados, con casillas claras y números oscuros. El color varía de una cartilla a otra. Una **X** cruza de esquina a esquina cada casilla marcada. El número se mantiene legible sobre la marca y la casilla conserva su fondo claro.
+Las cartillas del Jugador alternan **coral**, **verde jade** y **ámbar**. El encabezado y el pie comparten el color de la cartilla durante el juego. La diferencia entre casillas claras y casillas de color facilita encontrar los números que faltan.
 
 - **Anfitrión.** La pantalla usa un degradado azul. La bola actual es la pieza más grande y muestra tanto la letra como el número en tamaño destacado, por ejemplo **N 39**, con un pulso breve al salir. Debajo se muestra el progreso sobre el total elegido, por ejemplo **4 de 15**. En un móvil vertical, el tablero de 75 números va debajo en cinco columnas, con los rangos ordenados. En TV o en horizontal, se puede mostrar en cinco filas con la bola principal al costado. Los encabezados **B I N G O** están separados de los rangos. Los números pendientes se muestran a plena intensidad y los cantados se atenúan con opacidad. En el tablero, la última bola también se atenúa y lleva un contorno discreto. Las letras fuera del filtro se identifican como tales. La miniatura del patrón y el contador de tiempo quedan en segundo plano. **Bola siguiente** o **Pausar / Reanudar** quedan a mano según el ritmo. **Terminar** queda apartado de esos controles para facilitar el uso durante el sorteo.
-- **Jugador.** Las cartillas completas de 5 × 5 aparecen una debajo de otra y se recorren con desplazamiento vertical. Sus encabezados **B I N G O** tienen una separación visual de la cuadrícula. El encabezado de la pantalla muestra el total, por ejemplo **3 cartillas en juego**. Cada cartilla lleva su posición en una franja inferior integrada, por ejemplo **Cartilla 2 de 3**. El Jugador toca una casilla para marcarla o desmarcarla y el estado se guarda automáticamente. La salida de una bola en el Anfitrión deja intactas las marcas y el aspecto de las cartillas del Jugador. En el centro libre se muestra un QR pequeño que se amplía al tocarlo.
+- **Jugador.** En vertical, las cartillas completas de 5 × 5 aparecen una debajo de otra y se recorren con desplazamiento vertical. El encabezado de la pantalla muestra el total, por ejemplo **3 cartillas en juego**. Cada cartilla lleva su posición en una franja inferior integrada, por ejemplo **Cartilla 2 de 3**. Los encabezados **B I N G O** tienen una separación visual de la cuadrícula. El Jugador toca una casilla para marcarla o desmarcarla y el estado se guarda automáticamente. La salida de una bola en el Anfitrión deja intactas las marcas y el aspecto de las cartillas del Jugador. En el centro libre se muestra un QR pequeño que se amplía al tocarlo.
 
 Al sacar una bola, el ánfora se sacude y las bolas de colores se mezclan dentro. Terminado el movimiento, aparecen la letra y el número en la bola dorada y se actualiza el tablero del Anfitrión. En la app, el anuncio de voz acompaña la revelación. Con movimiento reducido, se muestra el resultado sin la sacudida.
 
