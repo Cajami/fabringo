@@ -72,6 +72,11 @@ kotlin {
 }
 
 dependencies {
+    constraints {
+        implementation("androidx.fragment:fragment:1.9.1") {
+            because("CameraX trae Fragment 1.1.0 mediante AppCompat y Google Play lo marca como obsoleto.")
+        }
+    }
     implementation(platform("androidx.compose:compose-bom:2025.08.00"))
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.compose.foundation:foundation")

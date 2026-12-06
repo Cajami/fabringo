@@ -158,6 +158,8 @@ La pantalla de inicio muestra la versión instalada junto a **Privacidad** en ve
 
 Para 0.1.9 se ejecutaron `bundleRelease`, `assembleRelease` y `lintRelease`. Se verificaron el identificador, las versiones y los niveles de API del manifiesto del AAB, así como la coincidencia del certificado de subida con 0.1.8. La entrega incluye la navegación horizontal entre cartillas, los avisos de cartón lleno, las marcas de mayor contraste y la versión visible en el inicio.
 
+La entrega 0.1.9 resuelve AndroidX Fragment **1.9.1** mediante una restricción de Gradle. La cámara usa CameraX, que declara Fragment 1.1.0 a través de AppCompat. La restricción sustituye la versión obsoleta señalada por Google Play. Desde `app/mobile` se puede comprobar la versión seleccionada con `.\gradlew.bat dependencyInsight --configuration releaseRuntimeClasspath --dependency androidx.fragment:fragment`. [Notas de AndroidX Fragment](https://developer.android.com/jetpack/androidx/releases/fragment#1.9.1)
+
 Los recursos de la ficha se prepararon en `work/`:
 
 | Recurso | Archivo local | Formato |
