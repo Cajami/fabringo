@@ -67,6 +67,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -385,24 +386,46 @@ private fun PlayerTicketAndControls(
 }
 
 @Composable
-internal fun PlayerGame(session: Session.Player, onEnd: () -> Unit, onMarkCard: (Int, Int) -> Unit) {
+internal fun PlayerGame(session: Session.Player, onEnd: () -> Unit, onMarkCard: (Int, Int) -> Unit, onPattern: (Pattern) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        PlayerGameContent(session, hasRoomForPlayerColumns, onEnd, onMarkCard)
+        PlayerGameContent(session, hasRoomForPlayerColumns, onEnd, onMarkCard, onPattern)
     }
 }
 
 @Composable
-private fun PlayerGameContent(session: Session.Player, wide: Boolean, onEnd: () -> Unit, onMarkCard: (Int, Int) -> Unit) {
+private fun PlayerGameContent(session: Session.Player, wide: Boolean, onEnd: () -> Unit, onMarkCard: (Int, Int) -> Unit, onPattern: (Pattern) -> Unit) {
     val total = session.cards.size
     var currentCard by rememberSaveable { mutableIntStateOf(0) }
     var openQr by rememberSaveable { mutableStateOf<Int?>(null) }
-    val count = if (total == 1) "1 cartilla en juego" else "$total cartillas en juego"
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val count = if (total == 1) "1 cartilla" else "$total cartillas"
+    if (choosing) {
+        Dialog(onDismissRequest = { choosing = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(Modifier.padding(12.dp).widthIn(max = 600.dp), shape = TicketShape, color = Navy) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Patrón de juego", Modifier.weight(1f), color = Gold, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                        TextButton(onClick = { choosing = false }) { Text("Cerrar") }
+                    }
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Elige el patrón anunciado. Se aplica a todas tus cartillas y conserva tus marcas.", color = Ice)
+                        PatternPicker(session.pattern) {
+                            onPattern(it)
+                            choosing = false
+                        }
+                    }
+                }
+            }
+        }
+    }
     val gameTicket: @Composable (Int, BingoCard, Modifier, Dp) -> Unit = { index, card, modifier, minCellHeight ->
         Ticket(
             card = card,
             index = index,
             modifier = modifier,
             footer = "Cartilla ${index + 1} de $total",
+            playerPattern = session.pattern,
             compact = wide,
             minCellHeight = minCellHeight,
             onQr = {
@@ -436,13 +459,23 @@ private fun PlayerGameContent(session: Session.Player, wide: Boolean, onEnd: () 
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (wide) {
-                    Text(count, color = Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                } else {
-                    Column {
-                        Text("Mis cartillas", color = Gold, fontWeight = FontWeight.Black, fontSize = 25.sp)
-                        Text(count, color = Ice)
+                Text(if (wide) "$count en juego" else count, color = Gold,
+                    fontWeight = FontWeight.Bold, fontSize = if (wide) 18.sp else 15.sp)
+                Row(
+                    Modifier.weight(1f, fill = false).heightIn(min = 48.dp).clip(TicketShape)
+                        .background(Navy).border(1.dp, BlueEdge, TicketShape)
+                        .clickable(role = Role.Button, onClickLabel = "Cambiar patrón") { choosing = true }
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PatternGrid(session.pattern, Modifier.size(25.dp))
+                    Column(Modifier.weight(1f, fill = false)) {
+                        Text("Patrón", color = Ice, fontSize = 11.sp, lineHeight = 13.sp)
+                        Text(session.pattern.label, color = Color.White, fontSize = 13.sp,
+                            lineHeight = 15.sp, fontWeight = FontWeight.Bold)
                     }
+                    Text("▾", color = Gold)
                 }
                 TextButton(onClick = onEnd) { Text("Terminar") }
             }
@@ -518,7 +551,7 @@ private fun PlayerGameContent(session: Session.Player, wide: Boolean, onEnd: () 
 }
 
 @Composable
-private fun Ticket(
+internal fun Ticket(
     card: BingoCard,
     index: Int,
     modifier: Modifier = Modifier,
@@ -526,11 +559,13 @@ private fun Ticket(
     compact: Boolean = false,
     minCellHeight: Dp = 48.dp,
     onQr: (() -> Unit)? = null,
+    checkPattern: Pattern? = null,
+    playerPattern: Pattern = Pattern.Full,
     onMark: ((Int) -> Unit)? = null,
 ) {
     val (rim, ticketPaper, markedPaper) = TicketColors[index % TicketColors.size]
-    val remaining = if (footer != null) card.remainingForFullCard else null
-    val completed = remaining == 0
+    val remaining = if (footer != null) card.remaining(playerPattern) else null
+    val completed = remaining == 0 || checkPattern?.cells?.all { it in card.marks } == true
     val frame = if (completed) Gold else rim
     val paper = if (completed) Color(0xFFFFF6E0) else ticketPaper
     val markedFill = if (completed) CompletedCellGold else markedPaper
@@ -559,19 +594,27 @@ private fun Ticket(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                 for (column in 0..4) {
                     val position = row * 5 + column
+                    val target = playerPattern != Pattern.Full && position in playerPattern.cells
+                    val targetPaper = if (target && !completed) Color(0xFFFFDF85) else paper
                     val cell = Modifier.weight(1f).heightIn(min = minCellHeight).clip(CellShape)
+                        .then(if (target) Modifier.border(2.dp, Gold, CellShape)
+                            .semantics { stateDescription = "Parte del patrón" } else Modifier)
+                        .then(if (checkPattern != null && position in checkPattern.cells)
+                            Modifier.border(2.dp, Gold, CellShape) else Modifier)
                     if (card.numbers[position] == 0) {
                         val qrCell = if (onQr == null) cell else cell.clickable(role = Role.Button, onClick = onQr)
                             .semantics { contentDescription = "Ampliar código QR de la cartilla" }
-                        Box(qrCell.background(paper), contentAlignment = Alignment.Center) {
-                            QrCode(card.qrText, Modifier.size(if (inCarousel) 35.dp else 39.dp))
+                        Box(qrCell.background(targetPaper), contentAlignment = Alignment.Center) {
+                            if (checkPattern != null) {
+                                Text("★", color = BallInk, fontSize = 20.sp)
+                            } else QrCode(card.qrText, Modifier.size(if (inCarousel) 35.dp else 39.dp))
                         }
                     } else {
                         val marked = position in card.marks
                         val numberCell = if (marked) {
                             cell.background(markedFill).border(1.5.dp, Color.White, CellShape)
                         } else {
-                            cell.background(paper)
+                            cell.background(targetPaper)
                         }
                         Box(
                             if (onMark == null) numberCell else numberCell.toggleable(
@@ -605,7 +648,7 @@ private fun Ticket(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.weight(1.15f), contentAlignment = Alignment.CenterStart) {
-                    TicketProgress(remaining, frameText, footerStyle)
+                    TicketProgress(remaining, frameText, footerStyle, playerPattern)
                 }
                 if (showQrLink && inCarousel) {
                     Text(
@@ -629,8 +672,8 @@ private fun Ticket(
 }
 
 @Composable
-private fun TicketProgress(remaining: Int, color: Color, style: TextStyle) {
-    var previous by remember { mutableIntStateOf(remaining) }
+private fun TicketProgress(remaining: Int, color: Color, style: TextStyle, pattern: Pattern) {
+    var previous by remember(pattern) { mutableIntStateOf(remaining) }
     val scale = remember { Animatable(1f) }
     LaunchedEffect(remaining) {
         val enteringLastNumber = previous == 2 && remaining == 1
@@ -642,7 +685,7 @@ private fun TicketProgress(remaining: Int, color: Color, style: TextStyle) {
         }
     }
     val label = when (remaining) {
-        0 -> "✓ Cartilla completa"
+        0 -> if (pattern == Pattern.Full) "✓ Cartilla completa" else "✓ Patrón completo"
         1 -> "Falta 1"
         in 2..5 -> "Faltan $remaining"
         else -> return

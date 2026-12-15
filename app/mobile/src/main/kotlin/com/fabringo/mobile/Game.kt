@@ -44,17 +44,43 @@ internal sealed interface Session {
         val filtered: Boolean,
         val interval: Int? = null,
         val called: List<Int> = emptyList(),
-        val voice: Voice = Voice.Feminine,
+        val voice: Voice = Voice.Alex,
+        val limitStreaks: Boolean = true,
     ) : Session {
         val pool: List<Int> get() = pattern.ballPool(filtered)
     }
 
-    data class Player(val cards: List<BingoCard>) : Session
+    data class Player(val cards: List<BingoCard>, val pattern: Pattern = Pattern.Full) : Session
+}
+
+internal fun Session.Host.nextBall(random: kotlin.random.Random = kotlin.random.Random.Default): Int? {
+    val remaining = pool - called.toSet()
+    if (limitStreaks && called.size >= 2) {
+        val last = ballLetter(called.last())
+        if (ballLetter(called[called.lastIndex - 1]) == last) {
+            remaining.filter { ballLetter(it) != last }.randomOrNull(random)?.let { return it }
+        }
+    }
+    return remaining.randomOrNull(random)
+}
+
+internal data class CardCheck(val card: BingoCard, val missing: List<Int>) {
+    val won get() = missing.isEmpty()
+}
+
+internal fun Session.Host.checkCard(text: String): CardCheck? {
+    val card = decodeCardQr(text) ?: return null
+    val history = called.toSet()
+    val covered = card.numbers.indices.filterTo(mutableSetOf()) {
+        card.numbers[it] == 0 || card.numbers[it] in history
+    }
+    val missing = (pattern.cells - covered).map { card.numbers[it] }
+    return CardCheck(card.copy(marks = covered), missing)
 }
 
 internal data class BingoCard(val numbers: List<Int>, val marks: Set<Int> = emptySet()) {
     val qrText: String get() = numbers.joinToString("") { it.toString().padStart(2, '0') }
-    val remainingForFullCard: Int get() = numbers.indices.count { numbers[it] != 0 && it !in marks }
+    fun remaining(pattern: Pattern): Int = pattern.cells.count { numbers[it] != 0 && it !in marks }
 
     fun toggle(position: Int): BingoCard = copy(
         marks = if (position in marks) marks - position else marks + position,
@@ -101,8 +127,49 @@ internal fun generateCards(count: Int): List<BingoCard> {
     return issued.map { BingoCard(it) }
 }
 
+internal enum class HostOrientation(val label: String) {
+    System("Sistema"), Portrait("Vertical"), Landscape("Horizontal"),
+}
+
+internal data class HostSettings(
+    val pattern: Pattern = Pattern.Full,
+    val filtered: Boolean = false,
+    val interval: Int? = null,
+    val voice: Voice = Voice.Alex,
+    val limitStreaks: Boolean = true,
+    val orientation: HostOrientation = HostOrientation.System,
+) {
+    fun newGame() = Session.Host(pattern, filtered, interval, voice = voice, limitStreaks = limitStreaks)
+
+    fun updatedFrom(game: Session.Host) = copy(
+        pattern = game.pattern, filtered = game.filtered, interval = game.interval,
+        voice = game.voice, limitStreaks = game.limitStreaks,
+    )
+}
+
 internal class SessionStore(context: Context) {
     private val preferences = context.getSharedPreferences("fabringo", Context.MODE_PRIVATE)
+
+    fun hostSettings() = HostSettings(
+        pattern = Pattern.entries.find { it.name == preferences.getString("host_pattern", null) } ?: Pattern.Full,
+        filtered = preferences.getBoolean("host_filtered", false),
+        interval = preferences.getInt("host_interval", 0).takeIf { it in DrawIntervals },
+        voice = Voice.restore(preferences.getString("host_voice", null).orEmpty()),
+        limitStreaks = preferences.getBoolean("host_limit", true),
+        orientation = HostOrientation.entries.find { it.name == preferences.getString("host_orientation", null) }
+            ?: HostOrientation.System,
+    )
+
+    fun saveSettings(settings: HostSettings) {
+        preferences.edit {
+            putString("host_pattern", settings.pattern.name)
+            putBoolean("host_filtered", settings.filtered)
+            putInt("host_interval", settings.interval ?: 0)
+            putString("host_voice", settings.voice.name)
+            putBoolean("host_limit", settings.limitStreaks)
+            putString("host_orientation", settings.orientation.name)
+        }
+    }
 
     fun load(): Session? {
         val saved = preferences.getString("active_session", null) ?: return null
@@ -118,15 +185,17 @@ internal class SessionStore(context: Context) {
                         filtered,
                         json.optInt("interval").takeIf { it in DrawIntervals },
                         json.getJSONArray("called").integers().filter { it in pool }.distinct(),
-                        Voice.entries.find { it.name == json.optString("voice") } ?: Voice.Feminine,
+                        Voice.restore(json.optString("voice")),
+                        json.optBoolean("limitStreaks", false),
                     )
                 }
                 "player" -> {
                     val cards = json.getJSONArray("cards")
+                    val pattern = Pattern.entries.find { it.name == json.optString("pattern") } ?: Pattern.Full
                     Session.Player(List(cards.length()) { index ->
                         val card = cards.getJSONObject(index)
                         BingoCard(card.getJSONArray("numbers").integers(), card.getJSONArray("marks").integers().toSet())
-                    })
+                    }, pattern)
                 }
                 else -> null
             }
@@ -139,8 +208,9 @@ internal class SessionStore(context: Context) {
                 .put("role", "host").put("pattern", session.pattern.name)
                 .put("filtered", session.filtered).put("interval", session.interval ?: 0)
                 .put("voice", session.voice.name)
+                .put("limitStreaks", session.limitStreaks)
                 .put("called", JSONArray(session.called))
-            is Session.Player -> JSONObject().put("role", "player").put("cards", JSONArray(
+            is Session.Player -> JSONObject().put("role", "player").put("pattern", session.pattern.name).put("cards", JSONArray(
                 session.cards.map { card ->
                     JSONObject().put("numbers", JSONArray(card.numbers)).put("marks", JSONArray(card.marks.toList()))
                 },

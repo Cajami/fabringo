@@ -4,14 +4,26 @@ import android.animation.ValueAnimator
 import android.os.Build
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -19,7 +31,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -29,7 +41,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +57,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.Stroke
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -64,10 +81,69 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
 private val Panel = RoundedCornerShape(20.dp)
-private const val MixDurationMillis = 820L
+private const val MixDurationMillis = 1350L
 internal val LetterColors = listOf(
     Color(0xFFAD2648), Color(0xFF9D4D12), Color(0xFF1C56AE), Color(0xFF327139), Color(0xFF7231A5),
 )
+
+@Composable
+@OptIn(ExperimentalLayoutApi::class)
+internal fun OrientationOptions(selected: HostOrientation, choose: (HostOrientation) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        HostOrientation.entries.forEach { option ->
+            FilterChip(selected == option, { choose(option) }, { Text(option.label) })
+        }
+    }
+}
+
+@Composable
+private fun SetupSection(title: String, detail: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(Panel).background(Color(0xFF192F68))
+            .border(1.dp, BlueEdge.copy(alpha = .38f), Panel).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            if (detail != null) Text(detail, color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        }
+        content()
+    }
+}
+
+@Composable
+internal fun PatternPicker(selected: Pattern, onSelect: (Pattern) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = when {
+            maxWidth >= 420.dp -> 4
+            maxWidth >= 280.dp -> 3
+            else -> 2
+        }
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Pattern.entries.chunked(columns).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    row.forEach { option ->
+                        val active = option == selected
+                        val shape = RoundedCornerShape(12.dp)
+                        Column(
+                            Modifier.weight(1f).heightIn(min = 78.dp).clip(shape)
+                                .background(if (active) Color(0xFF344E91) else Navy)
+                                .border(if (active) 2.dp else 1.dp, if (active) Gold else BlueEdge.copy(alpha = .4f), shape)
+                                .selectable(active, role = Role.RadioButton) { onSelect(option) }
+                                .padding(horizontal = 3.dp, vertical = 7.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
+                        ) {
+                            PatternGrid(option, Modifier.size(31.dp))
+                            Text(option.label, color = if (active) Gold else Ice, fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center, fontSize = 12.sp, lineHeight = 14.sp, minLines = 2)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -75,51 +151,77 @@ internal fun HostSetup(
     onBack: () -> Unit,
     announcing: Boolean,
     onVoiceSample: (Voice) -> Unit,
-    onStart: (Pattern, Boolean, Int?, Voice) -> Unit,
+    settings: HostSettings,
+    onSettings: (HostSettings) -> Unit,
+    onStart: () -> Unit,
 ) {
-    var pattern by rememberSaveable { mutableStateOf(Pattern.Full) }
-    var filtered by rememberSaveable { mutableStateOf(false) }
-    var interval by rememberSaveable { mutableStateOf<Int?>(null) }
-    var voice by rememberSaveable { mutableStateOf(Voice.Feminine) }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        TextButton(onClick = onBack) { Text("Volver") }
-        Text("Anfitrión", style = MaterialTheme.typography.headlineLarge, color = Gold, fontWeight = FontWeight.Black)
-        Text("Patrón ganador", fontWeight = FontWeight.Bold)
-        Pattern.entries.chunked(3).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { option ->
-                    Column(
-                        Modifier.weight(1f).clip(Panel)
-                            .background(if (option == pattern) Color(0xFF2F4B91) else Navy)
-                            .border(if (option == pattern) 2.dp else 1.dp, if (option == pattern) Gold else BlueEdge, Panel)
-                            .clickable(role = Role.RadioButton) { pattern = option }
-                            .padding(8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        PatternGrid(option, Modifier.size(38.dp))
-                        Text(option.label, style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-                repeat(3 - row.size) { Box(Modifier.weight(1f)) }
+    val (pattern, filtered, interval, voice, limitStreaks, orientation) = settings
+    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("Volver") }
+            Text("Anfitrión", color = Gold, fontWeight = FontWeight.Black, fontSize = 20.sp,
+                modifier = Modifier.weight(1f))
+            Button(onClick = onStart, enabled = !announcing) {
+                Text("Ir al sorteo", fontWeight = FontWeight.Bold)
             }
         }
-        Text("Bolas del sorteo", fontWeight = FontWeight.Bold)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(!filtered, { filtered = false }, { Text("Todas (75)") })
-            FilterChip(filtered, { filtered = true }, { Text("Solo letras del patrón") })
-        }
-        Text("${pattern.ballPool(filtered).size} bolas disponibles", color = Ice)
-        Text("Ritmo inicial", fontWeight = FontWeight.Bold)
-        DrawOptions(interval) { interval = it }
-        Text("Voz del sorteo", fontWeight = FontWeight.Bold)
-        VoiceOptions(voice) { voice = it }
-        TextButton(onClick = { onVoiceSample(voice) }, enabled = !announcing) { Text("Escuchar muestra") }
-        Button(onClick = { onStart(pattern, filtered, interval, voice) }, modifier = Modifier.fillMaxWidth()) {
-            Text("Iniciar partida", fontWeight = FontWeight.Bold)
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val sections = Arrangement.spacedBy(14.dp)
+            val rules: @Composable () -> Unit = {
+                SetupSection("Patrón ganador", pattern.label) {
+                    PatternPicker(pattern) { onSettings(settings.copy(pattern = it)) }
+                }
+                SetupSection("Bolas del sorteo", "${pattern.ballPool(filtered).size} bolas") {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(!filtered, { onSettings(settings.copy(filtered = false)) }, { Text("Todas (75)") })
+                        FilterChip(filtered, { onSettings(settings.copy(filtered = true)) }, { Text("Solo letras del patrón") })
+                    }
+                    if (filtered && pattern in listOf(Pattern.H, Pattern.X)) {
+                        Text("Para cartillas con centro numérico, elige Todas (75). El filtro excluye la N.", color = Gold, fontSize = 13.sp)
+                    }
+                    if (!filtered || pattern.requiredColumns.size > 1) {
+                        HorizontalDivider(color = BlueEdge.copy(alpha = .4f))
+                        Row(Modifier.fillMaxWidth().toggleable(limitStreaks, role = Role.Switch) {
+                            onSettings(settings.copy(limitStreaks = it))
+                        }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Limitar rachas", color = Color.White, fontWeight = FontWeight.Bold)
+                                Text(if (limitStreaks) "Máximo dos de la misma letra si quedan otras."
+                                    else "Todas las bolas restantes tienen la misma probabilidad.",
+                                    color = Ice, fontSize = 13.sp, lineHeight = 17.sp)
+                            }
+                            Switch(checked = limitStreaks, onCheckedChange = null)
+                        }
+                    }
+                }
+            }
+            val controls: @Composable () -> Unit = {
+                SetupSection("Orientación") {
+                    OrientationOptions(orientation) { onSettings(settings.copy(orientation = it)) }
+                }
+                SetupSection("Ritmo del sorteo") {
+                    DrawOptions(interval) { onSettings(settings.copy(interval = it)) }
+                }
+                SetupSection("Voz del sorteo") {
+                    VoiceOptions(voice) { onSettings(settings.copy(voice = it)) }
+                    OutlinedButton(onClick = { onVoiceSample(voice) }, enabled = !announcing,
+                        modifier = Modifier.fillMaxWidth()) { Text(if (announcing) "Reproduciendo…" else "Escuchar B5") }
+                }
+            }
+            if (hasRoomForPlayerColumns) {
+                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
+                        verticalArrangement = sections) { rules() }
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
+                        verticalArrangement = sections) { controls() }
+                }
+            } else {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
+                    verticalArrangement = sections) {
+                    rules()
+                    controls()
+                }
+            }
         }
     }
 }
@@ -149,7 +251,7 @@ private fun DrawOptions(selected: Int?, onSelect: (Int?) -> Unit) {
 }
 
 @Composable
-private fun PatternGrid(pattern: Pattern, modifier: Modifier = Modifier) {
+internal fun PatternGrid(pattern: Pattern, modifier: Modifier = Modifier) {
     Canvas(modifier.semantics { contentDescription = "Patrón ${pattern.label}" }) {
         val margin = size.width / 65f
         val step = size.width / 5
@@ -172,18 +274,27 @@ internal fun HostGame(
     onEnd: () -> Unit,
     onSession: (Session.Host) -> Unit,
     onVoiceSample: (Voice) -> Unit,
+    orientationOptions: @Composable () -> Unit,
 ) {
     val pool = remember(session.pattern, session.filtered) { session.pool.toSet() }
     val called = remember(session.called) { session.called.toSet() }
     val finished = called.size == pool.size
     val interval = session.interval
     var paused by rememberSaveable { mutableStateOf(session.called.isNotEmpty() && interval != null) }
-    var mixing by remember { mutableStateOf(false) }
+    var mixing by rememberSaveable { mutableStateOf(false) }
     var countdown by remember { mutableIntStateOf(0) }
-    var showRhythm by remember { mutableStateOf(false) }
+    var showRhythm by rememberSaveable { mutableStateOf(false) }
+    var checking by rememberSaveable { mutableStateOf(false) }
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val previous = view.keepScreenOn
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = previous }
+    }
     val reducedMotion = Build.VERSION.SDK_INT >= 26 && !ValueAnimator.areAnimatorsEnabled()
     val mixDuration = if (reducedMotion) 0L else MixDurationMillis
     val audioInProgress = rememberUpdatedState(announcing)
+    val mixProgress = remember(mixing) { Animatable(0f) }
 
     LaunchedEffect(foreground) {
         if (!foreground) {
@@ -191,9 +302,16 @@ internal fun HostGame(
             paused = interval != null
         }
     }
+    if (checking) {
+        val close = { checking = false }
+        BackHandler(onBack = close)
+        HostCheck(session, reducedMotion, close)
+        return
+    }
+
     LaunchedEffect(interval, paused, foreground, mixing, called.size, showRhythm, mixDuration) {
         countdown = 0
-        if (interval != null && !paused && foreground && !mixing && !finished && !showRhythm) {
+        if (called.isNotEmpty() && interval != null && !paused && foreground && !mixing && !finished && !showRhythm) {
             val deadline = SystemClock.elapsedRealtime() + interval * 1000L
             var remaining = deadline - SystemClock.elapsedRealtime()
             while (remaining > mixDuration) {
@@ -202,114 +320,117 @@ internal fun HostGame(
                 remaining = deadline - SystemClock.elapsedRealtime()
             }
             countdown = 0
+            snapshotFlow { audioInProgress.value }.first { !it }
             mixing = true
         }
     }
     LaunchedEffect(mixing, foreground, mixDuration) {
         if (mixing && foreground) {
-            delay(mixDuration)
-            snapshotFlow { audioInProgress.value }.first { !it }
-            val next = (pool - called).randomOrNull()
+            if (!reducedMotion) {
+                mixProgress.animateTo(1f, tween(mixDuration.toInt(), easing = LinearEasing))
+            }
+            val next = session.nextBall()
             if (next != null) onSession(session.copy(called = session.called + next))
             mixing = false
         }
     }
 
-    Column(
-        Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp),
-    ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("FABRINGO", color = Gold, fontWeight = FontWeight.Black, fontSize = 24.sp)
-            Text("Anfitrión", color = Ice, fontWeight = FontWeight.Bold)
-        }
-        Row(
-            Modifier.fillMaxWidth().clip(Panel).background(Color(0xFF162861)).padding(10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PatternGrid(session.pattern, Modifier.size(30.dp))
-            Column(Modifier.weight(1f)) {
-                Text(session.pattern.label, fontWeight = FontWeight.Bold)
-                Text(if (session.filtered) "Solo letras del patrón" else "Todas las bolas", color = Ice, fontSize = 12.sp)
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 10.dp)) {
+        val wide = hasRoomForPlayerColumns
+        val stageHeight = minOf(maxWidth * .58f, maxHeight * .27f, 245.dp)
+        val boardHeight = maxOf(368.dp, maxHeight - stageHeight - 160.dp)
+        val tools: @Composable () -> Unit = {
+            OutlinedButton(onClick = { showRhythm = true }, enabled = !mixing) {
+                Text("Ajustes")
             }
-            Text("${called.size} de ${pool.size}", color = Gold, fontWeight = FontWeight.Bold)
+            OutlinedButton(onClick = {
+                paused = interval != null
+                checking = true
+            }, enabled = !mixing) { Text("Verificar QR") }
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                if (maxWidth >= 600.dp) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        HostStage(session.called.lastOrNull(), mixing, Modifier.weight(.9f))
-                        Board(pool, called, session.called.lastOrNull(), Modifier.weight(1.1f))
-                    }
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        HostStage(session.called.lastOrNull(), mixing)
-                        Board(pool, called, session.called.lastOrNull())
-                    }
+        val stage: @Composable (Modifier) -> Unit = { layout ->
+            HostStage(session.called.lastOrNull(), mixing, { mixProgress.value }, reducedMotion, layout)
+        }
+        Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                PatternGrid(session.pattern, Modifier.size(30.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(session.pattern.label, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(if (session.filtered) "Solo letras del patrón" else "Todas las bolas",
+                        color = Ice, fontSize = 12.sp, lineHeight = 15.sp)
                 }
+                Text("${called.size} de ${pool.size}", color = Gold, fontWeight = FontWeight.Bold)
+                TextButton(onClick = onEnd) { Text("Terminar") }
             }
-        }
-        if (finished) Text("Salieron todas las bolas de este sorteo.", color = Gold)
-        if (!finished) {
-            if (interval == null) {
-                Button(
-                    onClick = { mixing = true },
-                    enabled = !mixing && !announcing && foreground,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        when {
-                            mixing -> "Mezclando…"
-                            announcing -> "Cantando…"
-                            else -> "Bola siguiente"
-                        },
-                        fontWeight = FontWeight.Bold,
-                    )
+            if (wide) {
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    stage(Modifier.weight(.38f).fillMaxHeight())
+                    Board(pool, called, session.called.lastOrNull(), true, Modifier.weight(.62f).fillMaxHeight())
                 }
             } else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        when {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    stage(Modifier.height(stageHeight))
+                    Board(pool, called, session.called.lastOrNull(), false,
+                        Modifier.height(boardHeight))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) { tools() }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                if (wide) tools()
+                when {
+                    finished -> Text("Salieron todas las bolas de este sorteo.", color = Gold)
+                    interval == null || called.isEmpty() -> Button(
+                        onClick = { paused = false; mixing = true },
+                        enabled = !mixing && !announcing && foreground,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(when {
+                            mixing -> "Mezclando…"
+                            announcing -> "Cantando…"
+                            called.isEmpty() -> "Empezar"
+                            else -> "Bola siguiente"
+                        }, fontWeight = FontWeight.Bold)
+                    }
+                    else -> {
+                        Text(when {
                             paused -> "Sorteo en pausa"
                             mixing -> "Mezclando…"
+                            announcing && countdown == 0 -> "Cantando…"
                             else -> "Siguiente en $countdown s"
-                        },
-                        Modifier.weight(1f),
-                        color = Gold,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Button(onClick = {
-                        paused = !paused
-                        if (paused) mixing = false
-                    }) { Text(if (paused) "Reanudar" else "Pausar") }
+                        }, Modifier.weight(1f), color = Gold, fontWeight = FontWeight.Bold)
+                        Button(onClick = {
+                            paused = !paused
+                            if (paused) mixing = false
+                        }) { Text(if (paused) "Reanudar" else "Pausar") }
+                    }
                 }
             }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            OutlinedButton(onClick = { showRhythm = true }, enabled = !mixing && !finished) {
-                Text("Ritmo y voz")
-            }
-            TextButton(onClick = onEnd) { Text("Terminar") }
         }
     }
 
     if (showRhythm) {
         AlertDialog(
             onDismissRequest = { showRhythm = false },
-            title = { Text("Ritmo y voz") },
+            title = { Text("Ajustes") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Ritmo del sorteo")
-                    DrawOptions(interval) { choice ->
-                        if (choice != interval) {
-                            paused = false
-                            onSession(session.copy(interval = choice))
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Orientación")
+                    orientationOptions()
+                    if (!finished) {
+                        Text("Ritmo del sorteo")
+                        DrawOptions(interval) { choice ->
+                            if (choice != interval) {
+                                paused = false
+                                onSession(session.copy(interval = choice))
+                            }
                         }
                     }
                     Text("Voz del sorteo")
                     VoiceOptions(session.voice) { onSession(session.copy(voice = it)) }
-                    TextButton(onClick = { onVoiceSample(session.voice) }, enabled = !announcing) { Text("Escuchar muestra") }
+                    TextButton(onClick = { onVoiceSample(session.voice) }, enabled = !announcing) { Text("Escuchar B5") }
                 }
             },
             confirmButton = { TextButton(onClick = { showRhythm = false }) { Text("Cerrar") } },
@@ -318,33 +439,90 @@ internal fun HostGame(
 }
 
 @Composable
-private fun HostStage(number: Int?, mixing: Boolean, modifier: Modifier = Modifier) {
-    val reveal = remember { Animatable(1f) }
-    LaunchedEffect(number) {
-        if (number != null) {
-            reveal.snapTo(.87f)
-            reveal.animateTo(1f, tween(240))
-        }
+private fun HostStage(
+    number: Int?,
+    mixing: Boolean,
+    motion: () -> Float,
+    reducedMotion: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    // A restored result is already on the board. Only animate a fresh draw.
+    val initial = remember { number }
+    val reveal = remember(number) { Animatable(if (number == initial || reducedMotion) 1f else 0f) }
+    LaunchedEffect(number, reducedMotion) {
+        if (reducedMotion) reveal.snapTo(1f)
+        else if (reveal.value < 1f) reveal.animateTo(1f, tween(880, easing = LinearEasing))
     }
     Row(
         modifier.fillMaxWidth().clip(Panel)
             .background(Brush.radialGradient(listOf(Color(0xFF365DC5), Color(0xFF202866), Color(0xFF141D53))))
-            .border(1.dp, BlueEdge, Panel).padding(horizontal = 12.dp, vertical = 8.dp),
+            .border(1.dp, BlueEdge, Panel).padding(horizontal = 6.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Urn(mixing, Modifier.weight(1.2f))
+        Urn(motion, Modifier.weight(1f))
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Box(
-                Modifier.fillMaxWidth(.82f).aspectRatio(1f)
-                    .graphicsLayer { scaleX = reveal.value; scaleY = reveal.value }
+                Modifier.fillMaxWidth().aspectRatio(1f)
+                    .drawBehind {
+                        val burst = ((reveal.value - .23f) / .77f).coerceIn(0f, 1f)
+                        if (burst > 0f && burst < 1f) {
+                            val radius = size.minDimension / 2f
+                            val glow = sin(PI * burst).toFloat()
+                            drawCircle(
+                                Gold.copy(alpha = glow * .7f), radius * (.82f + .56f * burst),
+                                style = Stroke(2.dp.toPx() * (1f - burst)),
+                            )
+                            repeat(16) { index ->
+                                val angle = index * PI / 8
+                                val direction = Offset(cos(angle).toFloat(), sin(angle).toFloat())
+                                val distance = radius * (.9f + burst * (.4f + index % 3 * .14f))
+                                val point = center + direction * distance
+                                val ray = (if (index % 2 == 0) 5.dp else 3.dp).toPx() * glow
+                                val light = Color(0xFFFFF4BA).copy(alpha = glow)
+                                drawLine(light, point - Offset(ray, 0f), point + Offset(ray, 0f), 1.5.dp.toPx())
+                                drawLine(light, point - Offset(0f, ray), point + Offset(0f, ray), 1.5.dp.toPx())
+                            }
+                        }
+                    }
+                    .graphicsLayer {
+                        val t = reveal.value
+                        val flight = (t / .42f).coerceAtMost(1f)
+                        val settle = ((t - .42f) / .32f).coerceIn(0f, 1f)
+                        val hide = if (mixing) (motion() * 5f).coerceAtMost(1f) else 0f
+                        val scale = (.14f + .86f * flight + .09f * sin(PI * settle).toFloat()) * (1f - hide)
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = -(size.width + 8.dp.toPx()) * (1f - flight)
+                        translationY = -size.height * .26f * sin(PI * flight).toFloat()
+                        alpha = (flight * 4f).coerceAtMost(1f) * (1f - hide)
+                    }
                     .clip(CircleShape)
                     .background(Brush.radialGradient(listOf(Color(0xFFFFF6D9), Gold, Color(0xFFC9731F))))
                     .border(2.dp, Color(0xFFFFE6A5), CircleShape)
+                    .drawWithContent {
+                        drawContent()
+                        val sweep = (reveal.value - .45f) / .48f
+                        if (sweep in 0f..1f) {
+                            val x = size.width * (sweep * 2f - .5f)
+                            drawRect(Brush.linearGradient(
+                                listOf(Color.Transparent, Color(0x66FFFFFF), Color.Transparent),
+                                Offset(x - size.width * .16f, 0f), Offset(x + size.width * .16f, size.height * .1f),
+                            ))
+                        }
+                    }
                     .semantics { liveRegion = LiveRegionMode.Polite },
                 contentAlignment = Alignment.Center,
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.graphicsLayer {
+                        val entry = ((reveal.value - .17f) / .25f).coerceIn(0f, 1f)
+                        alpha = entry
+                        scaleX = .6f + entry * .4f
+                        scaleY = scaleX
+                    },
+                ) {
                     if (number != null) Text(ballLetter(number).toString(), color = BallInk, fontSize = 23.sp, fontWeight = FontWeight.Black, lineHeight = 24.sp)
                     Text(number?.toString() ?: "—", color = BallInk, fontSize = 39.sp, fontWeight = FontWeight.Black, lineHeight = 41.sp)
                 }
@@ -355,23 +533,32 @@ private fun HostStage(number: Int?, mixing: Boolean, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun Board(pool: Set<Int>, called: Set<Int>, latest: Int?, modifier: Modifier = Modifier) {
-    Row(
+private fun Board(pool: Set<Int>, called: Set<Int>, latest: Int?, wide: Boolean, modifier: Modifier) {
+    Column(
         modifier.fillMaxWidth().clip(Panel).background(Color(0xFF0B1843)).border(1.dp, Color(0xFF456DBD), Panel).padding(7.dp),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        BingoLetters.forEachIndexed { column, letter ->
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Box(
-                    Modifier.fillMaxWidth().heightIn(min = 30.dp).clip(RoundedCornerShape(6.dp)).background(LetterColors[column]),
-                    contentAlignment = Alignment.Center,
-                ) { Text(letter.toString(), fontWeight = FontWeight.Black, fontSize = 17.sp) }
-                for (number in (column * 15 + 1)..(column * 15 + 15)) {
+        repeat(if (wide) 5 else 16) { row ->
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                repeat(if (wide) 16 else 5) tile@{ cell ->
+                    val column = if (wide) row else cell
+                    val offset = if (wide) cell else row
+                    val letter = BingoLetters[column]
+                    if (offset == 0) {
+                        Box(
+                            Modifier.weight(if (wide) 1.15f else 1f).fillMaxHeight()
+                                .clip(RoundedCornerShape(6.dp)).background(LetterColors[column]),
+                            contentAlignment = Alignment.Center,
+                        ) { Text(letter.toString(), color = Color.White, fontWeight = FontWeight.Black,
+                            fontSize = 16.sp, lineHeight = 17.sp) }
+                        return@tile
+                    }
+                    val number = column * 15 + offset
                     val isOutside = number !in pool
                     val isCalled = number in called
                     val isLatest = number == latest
                     val shape = RoundedCornerShape(5.dp)
-                    val tile = Modifier.fillMaxWidth().heightIn(min = 20.dp).clip(shape).background(
+                    val tile = Modifier.weight(1f).fillMaxHeight().clip(shape).background(
                         if (isOutside || isCalled) Color(0xFF131F48) else Color(0xFF203873),
                     )
                     Box(
@@ -381,12 +568,12 @@ private fun Board(pool: Set<Int>, called: Set<Int>, latest: Int?, modifier: Modi
                         Text(
                             number.toString(),
                             color = when {
-                                isOutside -> Color(0xFF8C9BB8)
-                                isCalled -> Color(0xFFB1C2DD)
+                                isOutside -> Color(0xFF64749A)
+                                isCalled -> Color(0xFF8497BC)
                                 else -> Color(0xFFF4FAFF)
                             },
-                            fontSize = 12.sp,
-                            lineHeight = 15.sp,
+                            fontSize = 14.sp,
+                            lineHeight = 16.sp,
                             fontWeight = if (isCalled || isOutside) FontWeight.Normal else FontWeight.SemiBold,
                             modifier = Modifier.semantics {
                                 contentDescription = when {

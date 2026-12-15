@@ -27,8 +27,8 @@ android {
         applicationId = "com.cajami.fabringo"
         minSdk = 24
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.1.9"
+        versionCode = 11
+        versionName = "0.1.10"
     }
 
     buildFeatures { compose = true }
@@ -44,6 +44,10 @@ android {
         }
     }
     buildTypes {
+        getByName("debug") {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-pruebas"
+        }
         getByName("release") {
             if (releaseSigningReady) signingConfig = signingConfigs.getByName("playUpload")
         }
@@ -72,6 +76,7 @@ kotlin {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     constraints {
         implementation("androidx.fragment:fragment:1.9.1") {
             because("CameraX trae Fragment 1.1.0 mediante AppCompat y Google Play lo marca como obsoleto.")

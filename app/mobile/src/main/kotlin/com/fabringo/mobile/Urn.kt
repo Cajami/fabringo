@@ -1,13 +1,8 @@
 package com.fabringo.mobile
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -20,7 +15,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import kotlin.math.PI
-import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sqrt
 import kotlin.math.sin
 
 private val PelletColors = listOf(
@@ -35,17 +31,12 @@ private val PelletPositions = listOf(
 )
 
 @Composable
-internal fun Urn(mixing: Boolean, modifier: Modifier = Modifier) {
-    val motion = remember { Animatable(0f) }
-    LaunchedEffect(mixing) {
-        motion.snapTo(0f)
-        if (mixing) motion.animateTo(1f, tween(790, easing = LinearEasing))
-    }
+internal fun Urn(motion: () -> Float, modifier: Modifier = Modifier) {
     Canvas(modifier.aspectRatio(1.02f)) {
         val w = size.width
-        val motionFraction = motion.value
-        val amplitude = sin(PI * motionFraction).toFloat()
-        val tilt = sin(PI * motionFraction * 8).toFloat() * amplitude * 7
+        val motionFraction = motion()
+        val amplitude = sin(PI * motionFraction).toFloat().let { it * it }
+        val tilt = sin(PI * motionFraction * 9).toFloat() * amplitude * 10
         val center = Offset(w * .50f, w * .45f)
         val radius = w * .39f
         val gold = listOf(Color(0xFFFFF2BE), Color(0xFFF0B145), Color(0xFF8B3B19))
@@ -53,8 +44,8 @@ internal fun Urn(mixing: Boolean, modifier: Modifier = Modifier) {
             Brush.radialGradient(listOf(Color(0xFF8E80F5), Color.Transparent), Offset(w / 2, w * .93f), w * .48f),
             Offset(w * .04f, w * .84f), Size(w * .92f, w * .16f),
         )
+        drawRoundRect(Brush.verticalGradient(gold, w * .77f, w * .92f), Offset(w * .08f, w * .80f), Size(w * .84f, w * .115f), CornerRadius(w * .045f))
         rotate(tilt, pivot = Offset(w * .5f, w * .8f)) {
-            drawRoundRect(Brush.verticalGradient(gold, w * .77f, w * .92f), Offset(w * .08f, w * .80f), Size(w * .84f, w * .115f), CornerRadius(w * .045f))
             drawRoundRect(Brush.verticalGradient(gold, w * .02f, w * .13f), Offset(w * .37f, w * .03f), Size(w * .26f, w * .085f), CornerRadius(w * .03f))
             drawCircle(
                 Brush.radialGradient(listOf(Color(0xFFBFEBFF), Color(0xFF3C62AA), Color(0xFF131A55)), Offset(w * .31f, w * .24f), w * .57f),
@@ -63,10 +54,15 @@ internal fun Urn(mixing: Boolean, modifier: Modifier = Modifier) {
             val interior = Path().apply { addOval(Rect(center.x - radius, center.y - radius, center.x + radius, center.y + radius)) }
             clipPath(interior) {
                 PelletPositions.forEachIndexed { index, (x, y) ->
-                    val jump = abs(sin(PI * (motionFraction * 2.2 + index * .19))).toFloat() * amplitude
-                    val sway = sin(PI * (motionFraction * 5 + index * .32)).toFloat() * amplitude
-                    val location = Offset(w * (x + .11f * sway), w * (y - (.21f + index % 4 * .045f) * jump))
-                    val pelletRadius = w * (.051f + index % 3 * .0045f)
+                    // Stagger the orbits and keep each pellet inside the glass.
+                    val phase = index * 2.4 + motionFraction * PI * (3 + index % 4)
+                    val orbit = .12f + (index % 5) * .05f
+                    val lift = sin(PI * motionFraction).toFloat()
+                    val dx = (x - .5f) * (1 - lift) + cos(phase).toFloat() * orbit * lift
+                    val dy = (y - .45f) * (1 - lift) + sin(phase).toFloat() * orbit * lift
+                    val pelletRadius = w * (.049f + index % 3 * .004f)
+                    val scale = minOf(w, (radius - pelletRadius) / sqrt(dx * dx + dy * dy))
+                    val location = center + Offset(dx, dy) * scale
                     val tint = PelletColors[(index + index / 5) % PelletColors.size]
                     val highlight = location - Offset(pelletRadius * .33f, pelletRadius * .40f)
                     drawCircle(Color(0x60250F46), pelletRadius, location + Offset(w * .008f, w * .012f))

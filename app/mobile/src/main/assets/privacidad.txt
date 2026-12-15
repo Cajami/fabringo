@@ -6,7 +6,7 @@ Cámara y códigos QR
 Fabringo pide acceso a la cámara al abrir el escáner. Analiza la imagen de la cámara en el dispositivo para leer los códigos QR de las cartillas. Las imágenes de la cámara se descartan tras el análisis. En Ajustes de Android puedes revocar este permiso y seguir generando cartillas.
 
 Datos de la partida
-Las cartillas, sus marcas y el historial de la partida activa se guardan en el almacenamiento privado de la aplicación en el dispositivo. Así puedes continuar si cierras la app. Al confirmar Terminar se elimina la partida activa. También puedes eliminar los datos locales desde Ajustes de Android o al desinstalar Fabringo.
+Las cartillas, sus marcas, el patrón y el historial de la partida activa se guardan en el almacenamiento privado de la aplicación en el dispositivo. Así puedes continuar si cierras la app. Al confirmar Terminar se elimina la partida activa. Las preferencias del Anfitrión se conservan en este dispositivo para las siguientes partidas. También puedes eliminar los datos locales desde Ajustes de Android o al desinstalar Fabringo.
 
 Uso y transferencia
 Esta versión funciona sin cuentas de usuario, anuncios ni servicios de analítica. La aplicación procesa y conserva los datos de la partida de forma local. El contenido de la cámara y de las cartillas permanece en el dispositivo.

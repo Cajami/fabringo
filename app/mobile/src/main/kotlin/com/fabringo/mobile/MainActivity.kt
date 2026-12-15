@@ -1,5 +1,9 @@
 package com.fabringo.mobile
 
+import android.content.pm.ActivityInfo
+import androidx.activity.compose.LocalActivity
+import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import android.media.AudioManager
 import android.os.Bundle
 import androidx.annotation.DrawableRes
@@ -54,17 +58,18 @@ import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
     private lateinit var storage: SessionStore
-    private lateinit var announcer: BallAnnouncer
+    private val announcer by viewModels<BallAnnouncer>()
     private var active by mutableStateOf<Session?>(null)
+    private var settings by mutableStateOf(HostSettings())
     private var foreground by mutableStateOf(false)
-    private var announcing by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         storage = SessionStore(this)
-        announcer = BallAnnouncer(this) { announcing = it }
         volumeControlStream = AudioManager.STREAM_MUSIC
         active = storage.load()
+        settings = storage.hostSettings()
+        (active as? Session.Host)?.let { updateSettings(settings.updatedFrom(it)) }
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -76,8 +81,8 @@ class MainActivity : ComponentActivity() {
                         .background(Brush.verticalGradient(listOf(Color(0xFF172D75), Color(0xFF0A143D), Color(0xFF241854))))
                         .safeDrawingPadding(),
                 ) {
-                    Fabringo(active, foreground, announcing, ::updateSession, ::markCard) { voice ->
-                        announcer.announce(60, voice)
+                    Fabringo(active, foreground, announcer.playing, settings, ::updateSettings, ::updateSession, ::markCard, announcer::stop) { voice ->
+                        announcer.announce(5, voice)
                     }
                 }
             }
@@ -91,11 +96,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         foreground = false
-        announcer.stop()
+        if (!isChangingConfigurations) announcer.stop()
         super.onStop()
     }
 
+    private fun updateSettings(value: HostSettings) {
+        if (settings == value) return
+        settings = value
+        storage.saveSettings(value)
+    }
+
     private fun updateSession(session: Session?) {
+        if (session is Session.Host) updateSettings(settings.updatedFrom(session))
         val previous = active as? Session.Host
         storage.save(session)
         active = session
@@ -137,46 +149,56 @@ private fun Fabringo(
     session: Session?,
     foreground: Boolean,
     announcing: Boolean,
+    settings: HostSettings,
+    onSettings: (HostSettings) -> Unit,
     onSession: (Session?) -> Unit,
     onMarkCard: (Int, Int) -> Unit,
+    stopSample: () -> Unit,
     onVoiceSample: (Voice) -> Unit,
 ) {
     var setup by rememberSaveable { mutableStateOf(Setup.Home) }
-    var showHostNotice by rememberSaveable { mutableStateOf(false) }
+    val activity = LocalActivity.current
+    val hosting = setup == Setup.Host || session is Session.Host
+    val orientation = if (hosting) settings.orientation else HostOrientation.System
+    LaunchedEffect(activity, orientation) {
+        val requested = when (orientation) {
+            HostOrientation.System -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            HostOrientation.Portrait -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            HostOrientation.Landscape -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
+        if (activity != null && requested != activity.requestedOrientation) {
+            activity.requestedOrientation = requested
+        }
+    }
+    val orientationOptions: @Composable () -> Unit = {
+        OrientationOptions(orientation) { onSettings(settings.copy(orientation = it)) }
+    }
     var askToEnd by rememberSaveable { mutableStateOf(false) }
     val back = {
-        if (session != null) askToEnd = true else setup = Setup.Home
+        if (session != null) askToEnd = true else {
+            if (setup == Setup.Host) stopSample()
+            setup = Setup.Home
+        }
     }
     BackHandler(session != null || setup != Setup.Home, onBack = back)
 
     when (session) {
-        is Session.Host -> HostGame(session, foreground && !askToEnd, announcing, { askToEnd = true }, onSession, onVoiceSample)
-        is Session.Player -> PlayerGame(session, { askToEnd = true }, onMarkCard)
+        is Session.Host -> HostGame(session, foreground && !askToEnd, announcing, { askToEnd = true }, onSession, onVoiceSample, orientationOptions)
+        is Session.Player -> PlayerGame(session, { askToEnd = true }, onMarkCard) { onSession(session.copy(pattern = it)) }
         null -> when (setup) {
             Setup.Home -> Welcome(
-                onHost = { showHostNotice = true },
+                onHost = { setup = Setup.Host },
                 onPlayer = { setup = Setup.Player },
             )
-            Setup.Host -> HostSetup(back, announcing, onVoiceSample) { pattern, filtered, interval, voice ->
+            Setup.Host -> HostSetup(back, announcing, onVoiceSample, settings, onSettings) {
                 setup = Setup.Home
-                onSession(Session.Host(pattern, filtered, interval, voice = voice))
+                onSession(settings.newGame())
             }
             Setup.Player -> PlayerSetup(back) { cards ->
                 setup = Setup.Home
                 onSession(Session.Player(cards))
             }
         }
-    }
-
-    if (showHostNotice) {
-        AlertDialog(
-            onDismissRequest = { showHostNotice = false },
-            title = { Text("Modo Anfitrión") },
-            text = { Text("Este modo está en desarrollo.") },
-            confirmButton = {
-                TextButton(onClick = { showHostNotice = false }) { Text("Entendido") }
-            },
-        )
     }
 
     if (askToEnd && session != null) {
@@ -217,7 +239,7 @@ private fun Welcome(onHost: () -> Unit, onPlayer: () -> Unit) {
         val roles: @Composable () -> Unit = {
             WelcomeRole(
                 title = "Anfitrión",
-                detail = "Sorteo en desarrollo",
+                detail = "Dirige el sorteo",
                 icon = R.drawable.ic_role_host,
                 emphasized = false,
                 onClick = onHost,

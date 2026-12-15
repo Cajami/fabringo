@@ -1,16 +1,35 @@
 package com.fabringo.mobile
 
-import android.content.Context
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.util.Log
 
 internal enum class Voice(val label: String, val assetDirectory: String) {
-    Feminine("Femenina", "female"),
-    Masculine("Masculina", "male"),
+    Alex("Alex", "male"),
+    Camila("Camila", "female"),
+    Dalia("Dalia", "dalia"),
+    Jorge("Jorge", "jorge");
+
+    companion object {
+        fun restore(name: String): Voice = when (name) {
+            "Feminine" -> Camila
+            "Masculine" -> Alex
+            else -> entries.find { it.name == name } ?: Alex
+        }
+    }
 }
 
-internal class BallAnnouncer(context: Context, private val onPlaying: (Boolean) -> Unit) {
+internal class BallAnnouncer(context: Application) : AndroidViewModel(context) {
+    var playing by mutableStateOf(false)
+        private set
+
+    override fun onCleared() = stop()
+
     private val assets = context.assets
     private var active: MediaPlayer? = null
 
@@ -18,7 +37,7 @@ internal class BallAnnouncer(context: Context, private val onPlaying: (Boolean) 
         stop()
         val player = MediaPlayer()
         active = player
-        onPlaying(true)
+        playing = true
         try {
             player.setAudioAttributes(
                 AudioAttributes.Builder()
@@ -54,6 +73,6 @@ internal class BallAnnouncer(context: Context, private val onPlaying: (Boolean) 
         val player = active ?: return
         active = null
         player.release()
-        onPlaying(false)
+        playing = false
     }
 }

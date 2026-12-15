@@ -1,4 +1,8 @@
 .agents/skills/
+# Material de trabajo local (capturas, muestras y campañas).
+/work/*
+!/work/fabringo-logo-transparente.png
+!/work/paletas-fabringo.html
 __pycache__/
 *.apk
 *.aab
@@ -9,6 +13,21 @@ __pycache__/
 *.pk8
 *.pem
 *.key
+*.jceks
+*.p8
+*.pkcs12
+*.bks
+*.der
+*.mobileprovision
+id_rsa
+id_ed25519
+google-services.json
+GoogleService-Info.plist
+*signing*.properties
+*-key.properties
+*.keystore.properties
+client_secret*.json
+service_account*.json
 key.properties
 keystore.properties
 .env

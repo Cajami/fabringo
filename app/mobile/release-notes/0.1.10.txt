@@ -1,0 +1,14 @@
+<es-419>
+¡Estrenamos el modo Anfitrión! Dirige el bingo en vertical u horizontal, elige entre 12 patrones y 4 voces, y saca las bolas de forma manual o automática. Escanea el QR de una cartilla para comprobar si ganó. Fabringo recuerda tus preferencias.
+
+En Jugador, elige el patrón para ver las casillas resaltadas y recibir avisos cuando te falten 5 números o menos.
+
+Juega sin internet y sin publicidad.
+</es-419>
+<en-US>
+Host mode is here! Run a bingo game in portrait or landscape, choose from 12 patterns and 4 Spanish voices, and draw balls manually or automatically. Scan a card’s QR code to check for a win. Fabringo remembers your settings.
+
+In Player mode, select a pattern to highlight the squares you need and get alerts when you’re 5 numbers or fewer away from winning.
+
+Play offline with no ads.
+</en-US>
