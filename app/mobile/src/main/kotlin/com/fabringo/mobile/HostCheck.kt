@@ -1,5 +1,7 @@
 package com.fabringo.mobile
 
+import androidx.activity.compose.BackHandler
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -28,10 +30,36 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.sin
 
+internal fun CardCheck.reviewClip(pool: List<Int>): String = when {
+    won -> "winner"
+    missing.any { it !in pool } -> "more"
+    missing.size == 1 -> "one"
+    missing.size == 2 -> "two"
+    missing.size == 3 -> "three"
+    else -> "more"
+}
+
 @Composable
-internal fun HostCheck(session: Session.Host, reducedMotion: Boolean, close: () -> Unit) {
+internal fun HostCheck(
+    session: Session.Host,
+    reducedMotion: Boolean,
+    foreground: Boolean,
+    announcing: Boolean,
+    onReviewAudio: (String?) -> Unit,
+    close: () -> Unit,
+) {
     // Keep only validated card data. An empty value represents an unreadable card.
     var scanned by rememberSaveable { mutableStateOf<String?>(null) }
+    var played by rememberSaveable { mutableStateOf(false) }
+    fun clearReview() {
+        if (played) onReviewAudio(null)
+        played = false
+        scanned = null
+    }
+    BackHandler {
+        clearReview()
+        close()
+    }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val wide = hasRoomForPlayerColumns
         val text = scanned
@@ -40,6 +68,12 @@ internal fun HostCheck(session: Session.Host, reducedMotion: Boolean, close: () 
             return@BoxWithConstraints
         }
         val result = remember(session, text) { session.checkCard(text) }
+        LaunchedEffect(text, foreground, announcing) {
+            if (result != null && foreground && !announcing && !played) {
+                played = true
+                onReviewAudio(result.reviewClip(session.pool))
+            }
+        }
         val won = result?.won == true
         val progress = remember { Animatable(if (won && !reducedMotion) 0f else 1f) }
         LaunchedEffect(won) {
@@ -76,8 +110,11 @@ internal fun HostCheck(session: Session.Host, reducedMotion: Boolean, close: () 
                     }
                 }
                 if (session.interval != null) Text("Sorteo en pausa", color = Ice)
-                Button(onClick = { scanned = null }) { Text("Escanear otra") }
-                OutlinedButton(onClick = close) { Text("Volver al sorteo") }
+                Button(onClick = { clearReview() }) { Text("Escanear otra") }
+                OutlinedButton(onClick = {
+                    clearReview()
+                    close()
+                }) { Text("Volver al sorteo") }
             }
         }
         val layout = Modifier.fillMaxSize().padding(12.dp)

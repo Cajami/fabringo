@@ -8,6 +8,18 @@ class HostTest {
     private val free = "02203148610321324962102300506311274159721230456075"
     private val numeric = "06194354611127314768032038566909173557670524395362"
 
+    @Test fun reviewAudioUsesOnlyMissingPatternNumbers() {
+        val host = Session.Host(Pattern.ColumnB, true)
+        val numbers = listOf(2, 3, 10, 11, 12)
+        listOf("winner", "one", "two", "three", "more", "more").forEachIndexed { count, clip ->
+            val result = host.copy(called = numbers.drop(count)).checkCard(free)
+            assertEquals(clip, result?.reviewClip(host.pool))
+        }
+        assertNull(host.checkCard("invalid")?.reviewClip(host.pool))
+        val card = requireNotNull(decodeCardQr(numeric))
+        assertEquals("more", CardCheck(card, listOf(38)).reviewClip(host.pool))
+    }
+
     @Test fun drawConsumesEveryPoolWithoutRepeatingOrBlocking() {
         val random = Random(530)
         for (pattern in Pattern.entries) for (filtered in listOf(true, false)) {
@@ -92,6 +104,17 @@ class HostTest {
         assertEquals(0, corners.cards.first().remaining(corners.pattern))
         assertEquals(free, corners.cards.first().qrText)
         assertEquals(player.cards, corners.cards)
+    }
+
+    @Test fun urnSoundDefaultsOnAndStaysMutedAcrossDrawsAndNewGames() {
+        val defaults = HostSettings()
+        assertTrue(defaults.urnSound)
+        val muted = defaults.copy(urnSound = false)
+        val game = muted.newGame().copy(called = listOf(11), voice = Voice.Jorge)
+        val saved = muted.updatedFrom(game)
+        assertFalse(saved.urnSound)
+        assertFalse(saved.updatedFrom(saved.newGame()).urnSound)
+        assertEquals(game.voice, saved.voice)
     }
 
     @Test fun hostPreferencesNeverCarryOverDraws() {

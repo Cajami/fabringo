@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
                         .background(Brush.verticalGradient(listOf(Color(0xFF172D75), Color(0xFF0A143D), Color(0xFF241854))))
                         .safeDrawingPadding(),
                 ) {
-                    Fabringo(active, foreground, announcer.playing, settings, ::updateSettings, ::updateSession, ::markCard, announcer::stop) { voice ->
+                    Fabringo(active, foreground, announcer.playing, settings, ::updateSettings, ::updateSession, ::markCard, announcer::stop, announcer::review) { voice ->
                         announcer.announce(5, voice)
                     }
                 }
@@ -154,6 +154,7 @@ private fun Fabringo(
     onSession: (Session?) -> Unit,
     onMarkCard: (Int, Int) -> Unit,
     stopSample: () -> Unit,
+    onReviewAudio: (String?) -> Unit,
     onVoiceSample: (Voice) -> Unit,
 ) {
     var setup by rememberSaveable { mutableStateOf(Setup.Home) }
@@ -170,9 +171,6 @@ private fun Fabringo(
             activity.requestedOrientation = requested
         }
     }
-    val orientationOptions: @Composable () -> Unit = {
-        OrientationOptions(orientation) { onSettings(settings.copy(orientation = it)) }
-    }
     var askToEnd by rememberSaveable { mutableStateOf(false) }
     val back = {
         if (session != null) askToEnd = true else {
@@ -183,7 +181,10 @@ private fun Fabringo(
     BackHandler(session != null || setup != Setup.Home, onBack = back)
 
     when (session) {
-        is Session.Host -> HostGame(session, foreground && !askToEnd, announcing, { askToEnd = true }, onSession, onVoiceSample, orientationOptions)
+        is Session.Host -> HostGame(
+            session, foreground && !askToEnd, announcing, { askToEnd = true },
+            onSession, onVoiceSample, onReviewAudio, settings, onSettings,
+        )
         is Session.Player -> PlayerGame(session, { askToEnd = true }, onMarkCard) { onSession(session.copy(pattern = it)) }
         null -> when (setup) {
             Setup.Home -> Welcome(

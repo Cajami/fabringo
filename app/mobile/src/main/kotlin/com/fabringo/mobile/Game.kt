@@ -138,6 +138,7 @@ internal data class HostSettings(
     val voice: Voice = Voice.Alex,
     val limitStreaks: Boolean = true,
     val orientation: HostOrientation = HostOrientation.System,
+    val urnSound: Boolean = true,
 ) {
     fun newGame() = Session.Host(pattern, filtered, interval, voice = voice, limitStreaks = limitStreaks)
 
@@ -156,6 +157,7 @@ internal class SessionStore(context: Context) {
         interval = preferences.getInt("host_interval", 0).takeIf { it in DrawIntervals },
         voice = Voice.restore(preferences.getString("host_voice", null).orEmpty()),
         limitStreaks = preferences.getBoolean("host_limit", true),
+        urnSound = preferences.getBoolean("host_urn_sound", true),
         orientation = HostOrientation.entries.find { it.name == preferences.getString("host_orientation", null) }
             ?: HostOrientation.System,
     )
@@ -167,6 +169,7 @@ internal class SessionStore(context: Context) {
             putInt("host_interval", settings.interval ?: 0)
             putString("host_voice", settings.voice.name)
             putBoolean("host_limit", settings.limitStreaks)
+            putBoolean("host_urn_sound", settings.urnSound)
             putString("host_orientation", settings.orientation.name)
         }
     }

@@ -1,0 +1,10 @@
+<es-419>
+¡Ahora se oyen las bolitas al mezclarse en el ánfora! En Anfitrión puedes activar o desactivar este sonido antes de empezar o desde Ajustes durante la partida. Fabringo recuerda tu elección.
+
+Al verificar una cartilla por QR, escucha cuántas bolitas faltan cuando quedan de una a tres. ¡Celebra cada bingo con aplausos!
+</es-419>
+<en-US>
+Hear the balls tumble as they mix! In Host mode, turn this sound on or off before the draw or in Settings during the game. Fabringo remembers your choice.
+
+When you check a card by QR code, a Spanish voice tells you how many numbers are missing if the card is one to three numbers away. Celebrate each bingo with applause!
+</en-US>

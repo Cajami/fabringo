@@ -34,6 +34,14 @@ internal class BallAnnouncer(context: Application) : AndroidViewModel(context) {
     private var active: MediaPlayer? = null
 
     fun announce(number: Int, voice: Voice) {
+        play("calls/${voice.assetDirectory}/${number.toString().padStart(2, '0')}.ogg", "bola $number (${voice.name})")
+    }
+
+    fun review(clip: String?) {
+        if (clip == null) stop() else play("results/$clip.ogg", "resultado $clip")
+    }
+
+    private fun play(path: String, description: String) {
         stop()
         val player = MediaPlayer()
         active = player
@@ -45,27 +53,27 @@ internal class BallAnnouncer(context: Application) : AndroidViewModel(context) {
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                     .build(),
             )
-            assets.openFd("calls/${voice.assetDirectory}/${number.toString().padStart(2, '0')}.ogg").use {
+            assets.openFd(path).use {
                 player.setDataSource(it.fileDescriptor, it.startOffset, it.length)
             }
             player.setOnPreparedListener { prepared ->
                 if (active === prepared) {
                     prepared.start()
-                    Log.d("FabringoAudio", "Reproduciendo bola $number (${voice.name})")
+                    Log.d("FabringoAudio", "Reproduciendo $description")
                 }
             }
             player.setOnCompletionListener { completed ->
                 if (active === completed) stop()
             }
             player.setOnErrorListener { failed, error, detail ->
-                Log.w("FabringoAudio", "No se pudo reproducir la bola $number ($error, $detail)")
+                Log.w("FabringoAudio", "No se pudo reproducir $description ($error, $detail)")
                 if (active === failed) stop()
                 true
             }
             player.prepareAsync()
         } catch (error: Exception) {
             stop()
-            Log.w("FabringoAudio", "No se pudo abrir la locución de la bola $number", error)
+            Log.w("FabringoAudio", "No se pudo abrir $description", error)
         }
     }
 

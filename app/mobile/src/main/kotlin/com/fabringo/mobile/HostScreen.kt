@@ -1,6 +1,8 @@
 package com.fabringo.mobile
 
 import android.animation.ValueAnimator
+import android.media.AudioAttributes
+import android.media.SoundPool
 import android.os.Build
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
@@ -22,8 +24,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -202,7 +204,10 @@ internal fun HostSetup(
                 SetupSection("Ritmo del sorteo") {
                     DrawOptions(interval) { onSettings(settings.copy(interval = it)) }
                 }
-                SetupSection("Voz del sorteo") {
+                SetupSection("Audio del sorteo") {
+                    UrnSoundSwitch(settings.urnSound) { onSettings(settings.copy(urnSound = it)) }
+                    HorizontalDivider(color = BlueEdge.copy(alpha = .4f))
+                    Text("Voz del sorteo", color = Color.White)
                     VoiceOptions(voice) { onSettings(settings.copy(voice = it)) }
                     OutlinedButton(onClick = { onVoiceSample(voice) }, enabled = !announcing,
                         modifier = Modifier.fillMaxWidth()) { Text(if (announcing) "Reproduciendo…" else "Escuchar B5") }
@@ -223,6 +228,19 @@ internal fun HostSetup(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun UrnSoundSwitch(enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(enabled, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("Sonido del ánfora", modifier = Modifier.weight(1f), color = Color.White, fontWeight = FontWeight.Bold)
+        Switch(checked = enabled, onCheckedChange = null)
     }
 }
 
@@ -274,7 +292,9 @@ internal fun HostGame(
     onEnd: () -> Unit,
     onSession: (Session.Host) -> Unit,
     onVoiceSample: (Voice) -> Unit,
-    orientationOptions: @Composable () -> Unit,
+    onReviewAudio: (String?) -> Unit,
+    settings: HostSettings,
+    onSettings: (HostSettings) -> Unit,
 ) {
     val pool = remember(session.pattern, session.filtered) { session.pool.toSet() }
     val called = remember(session.called) { session.called.toSet() }
@@ -295,6 +315,22 @@ internal fun HostGame(
     val mixDuration = if (reducedMotion) 0L else MixDurationMillis
     val audioInProgress = rememberUpdatedState(announcing)
     val mixProgress = remember(mixing) { Animatable(0f) }
+    val context = LocalContext.current
+    val sounds = remember {
+        SoundPool.Builder()
+            .setMaxStreams(1)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
+            )
+            .build()
+    }
+    val mixSound = remember(sounds) { sounds.load(context, R.raw.urn_mix, 1) }
+    DisposableEffect(sounds) {
+        onDispose { sounds.release() }
+    }
 
     LaunchedEffect(foreground) {
         if (!foreground) {
@@ -304,8 +340,7 @@ internal fun HostGame(
     }
     if (checking) {
         val close = { checking = false }
-        BackHandler(onBack = close)
-        HostCheck(session, reducedMotion, close)
+        HostCheck(session, reducedMotion, foreground, announcing, onReviewAudio, close)
         return
     }
 
@@ -327,7 +362,12 @@ internal fun HostGame(
     LaunchedEffect(mixing, foreground, mixDuration) {
         if (mixing && foreground) {
             if (!reducedMotion) {
-                mixProgress.animateTo(1f, tween(mixDuration.toInt(), easing = LinearEasing))
+                val stream = if (settings.urnSound) sounds.play(mixSound, 0.75f, 0.75f, 1, 0, 1f) else 0
+                try {
+                    mixProgress.animateTo(1f, tween(mixDuration.toInt(), easing = LinearEasing))
+                } finally {
+                    if (stream != 0) sounds.stop(stream)
+                }
             }
             val next = session.nextBall()
             if (next != null) onSession(session.copy(called = session.called + next))
@@ -418,7 +458,7 @@ internal fun HostGame(
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Orientación")
-                    orientationOptions()
+                    OrientationOptions(settings.orientation) { onSettings(settings.copy(orientation = it)) }
                     if (!finished) {
                         Text("Ritmo del sorteo")
                         DrawOptions(interval) { choice ->
@@ -428,6 +468,7 @@ internal fun HostGame(
                             }
                         }
                     }
+                    UrnSoundSwitch(settings.urnSound) { onSettings(settings.copy(urnSound = it)) }
                     Text("Voz del sorteo")
                     VoiceOptions(session.voice) { onSession(session.copy(voice = it)) }
                     TextButton(onClick = { onVoiceSample(session.voice) }, enabled = !announcing) { Text("Escuchar B5") }
