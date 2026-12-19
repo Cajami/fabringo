@@ -139,7 +139,14 @@ internal data class HostSettings(
     val limitStreaks: Boolean = true,
     val orientation: HostOrientation = HostOrientation.System,
     val urnSound: Boolean = true,
+    val musicVolume: Int = 20,
+    val musicEnabled: Boolean = true,
 ) {
+    fun restoreMusic(volume: Int, enabled: Boolean = volume > 0) = copy(
+        musicEnabled = enabled,
+        musicVolume = if (volume == 0) 20 else volume.coerceIn(1, 100),
+    )
+
     fun newGame() = Session.Host(pattern, filtered, interval, voice = voice, limitStreaks = limitStreaks)
 
     fun updatedFrom(game: Session.Host) = copy(
@@ -160,7 +167,10 @@ internal class SessionStore(context: Context) {
         urnSound = preferences.getBoolean("host_urn_sound", true),
         orientation = HostOrientation.entries.find { it.name == preferences.getString("host_orientation", null) }
             ?: HostOrientation.System,
-    )
+    ).let { settings ->
+        val volume = preferences.getInt("host_music_volume", settings.musicVolume)
+        settings.restoreMusic(volume, preferences.getBoolean("host_music_enabled", volume > 0))
+    }
 
     fun saveSettings(settings: HostSettings) {
         preferences.edit {
@@ -170,6 +180,8 @@ internal class SessionStore(context: Context) {
             putString("host_voice", settings.voice.name)
             putBoolean("host_limit", settings.limitStreaks)
             putBoolean("host_urn_sound", settings.urnSound)
+            putInt("host_music_volume", settings.musicVolume)
+            putBoolean("host_music_enabled", settings.musicEnabled)
             putString("host_orientation", settings.orientation.name)
         }
     }

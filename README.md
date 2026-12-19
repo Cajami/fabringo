@@ -97,6 +97,10 @@ Queda por definir si la unicidad se mide por disposición o por conjunto de núm
 
 ## Voz del sorteo
 
+En **Anfitrión → Audio del sorteo** y en **Ajustes**, el interruptor **Música navideña** enciende o apaga el acompañamiento. El volumen se ajusta del 1 % al 100 % y empieza al 20 %. Apagar la música libera el reproductor y deshabilita la barra de volumen. Al volver a encenderla, la lista comienza desde el principio con el último volumen elegido. Ambas preferencias se conservan entre partidas. Si la versión de pruebas anterior tenía un volumen del 0 %, la música queda apagada con un 20 % reservado para cuando se active.
+
+A partir de la primera bola se repiten tres arreglos instrumentales locales en orden, «Cascabeles», «Deck the Halls» y «We Wish You a Merry Christmas». La música sigue durante las mezclas, los cantos y las verificaciones sin premio. Se pausa durante la felicitación y los aplausos o al pasar a segundo plano. Terminar la partida detiene la música.
+
 Desde la versión 0.1.11, **Sonido del ánfora** permite activar o silenciar el choque de las bolas en **Anfitrión → Audio del sorteo** antes de empezar o en **Ajustes** durante la partida. Está activado por defecto. El cambio se aplica desde la siguiente mezcla, tanto manual como automática, y se guarda en el dispositivo para las próximas partidas. La animación, la voz del sorteo y los audios de verificación de cartillas funcionan de forma independiente.
 
 Anfitrión permite elegir entre **Alex** y **Camila** de Perú y **Dalia** y **Jorge** de México. Alex es la voz predeterminada hasta elegir otra. Las partidas anteriores con voz femenina se recuperan con Camila y las de voz masculina con Alex. Pulsa **Escuchar B5** en la configuración o en **Ajustes** para probar la voz seleccionada.
@@ -153,9 +157,15 @@ $env:JAVA_HOME = 'C:/Program Files/Android/Android Studio1/jbr'
 
 El proyecto fija Gradle 9.1.0, Android Gradle Plugin 9.0.1 y Compose BOM 2025.08.00. La APK de depuración se genera en `app/mobile/build/outputs/apk/debug/Fabringo-debug.apk`. Se verificaron la compilación, la firma de depuración y la codificación y lectura de 200 QR generados con cartillas de prueba. Las pruebas de uso de la aplicación, incluida la lectura con cámara, quedan pendientes en el Android físico del usuario. [Compatibilidad de Android Gradle Plugin 9.0.1](https://developer.android.com/build/releases/agp-9-0-0-release-notes)
 
+### APK de distribución directa
+
+**Fabringo 0.1.12** (`versionCode 13`) incorpora el acompañamiento navideño de Anfitrión. Esta entrega se distribuye como APK firmado para instalación directa. Desde `app/mobile`, con el JDK y la firma local configurados como se indica abajo, ejecuta `.\gradlew.bat --no-configuration-cache assembleRelease lintRelease testDebugUnitTest`. Verifica la firma y el manifiesto de `app/mobile/build/outputs/apk/release/Fabringo-release.apk` antes de copiarlo como `work/apk/Fabringo-0.1.12-13.apk` desde la raíz del repositorio. Esta copia queda fuera de Git y de la carpeta de salida que Gradle limpia al compilar.
+
+La firma coincide con la del APK de distribución directa 0.1.11. La instalación comprobada de Google Play usa otro certificado. Para conservar los datos de esa instalación, espera la actualización desde la tienda.
+
 ### Release para Google Play
 
-La próxima versión para Google Play es **Fabringo 0.1.11**, `versionCode 12`, con identificador `com.cajami.fabringo`, Android mínimo API 24 y objetivo API 36. El AAB se firma con la clave de subida configurada localmente. Play App Signing se configura por aplicación y Google usa la clave de firma configurada para distribuir los APK de Fabringo. [Firma de aplicaciones](https://developer.android.com/studio/publish/app-signing) · [Requisitos de nivel de API](https://support.google.com/googleplay/android-developer/answer/11926878)
+La versión enviada a Google Play es **Fabringo 0.1.11**, `versionCode 12`, con identificador `com.cajami.fabringo`, Android mínimo API 24 y objetivo API 36. El AAB se firma con la clave de subida configurada localmente. Play App Signing se configura por aplicación y Google usa la clave de firma configurada para distribuir los APK de Fabringo. [Firma de aplicaciones](https://developer.android.com/studio/publish/app-signing) · [Requisitos de nivel de API](https://support.google.com/googleplay/android-developer/answer/11926878)
 
 Las [notas de la versión 0.1.11](app/mobile/release-notes/0.1.11.txt) están en español latino e inglés. Se generó el AAB firmado y se verificaron el manifiesto, la firma, la coincidencia del certificado de subida con 0.1.10 y los 306 archivos de audio. Las diez pruebas unitarias pasaron. Lint de producción terminó sin errores.
 

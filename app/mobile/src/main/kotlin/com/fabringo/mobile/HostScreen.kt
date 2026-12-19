@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Slider
+import kotlin.math.roundToInt
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -205,7 +207,7 @@ internal fun HostSetup(
                     DrawOptions(interval) { onSettings(settings.copy(interval = it)) }
                 }
                 SetupSection("Audio del sorteo") {
-                    UrnSoundSwitch(settings.urnSound) { onSettings(settings.copy(urnSound = it)) }
+                    AudioControls(settings, onSettings)
                     HorizontalDivider(color = BlueEdge.copy(alpha = .4f))
                     Text("Voz del sorteo", color = Color.White)
                     VoiceOptions(voice) { onSettings(settings.copy(voice = it)) }
@@ -232,14 +234,34 @@ internal fun HostSetup(
 }
 
 @Composable
-private fun UrnSoundSwitch(enabled: Boolean, onChange: (Boolean) -> Unit) {
+private fun AudioControls(settings: HostSettings, onSettings: (HostSettings) -> Unit) {
+    Column {
+        AudioSwitch("Música navideña", settings.musicEnabled) {
+            onSettings(settings.copy(musicEnabled = it))
+        }
+        Text("Volumen de música · ${settings.musicVolume} %", color = Ice, fontSize = 14.sp)
+        Slider(
+            value = settings.musicVolume.toFloat(),
+            onValueChange = { onSettings(settings.copy(musicVolume = it.roundToInt())) },
+            enabled = settings.musicEnabled,
+            valueRange = 1f..100f,
+            modifier = Modifier.semantics { contentDescription = "Volumen de música navideña" },
+        )
+        AudioSwitch("Sonido del ánfora", settings.urnSound) {
+            onSettings(settings.copy(urnSound = it))
+        }
+    }
+}
+
+@Composable
+private fun AudioSwitch(label: String, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .toggleable(enabled, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Sonido del ánfora", modifier = Modifier.weight(1f), color = Color.White, fontWeight = FontWeight.Bold)
+        Text(label, modifier = Modifier.weight(1f), color = Color.White, fontWeight = FontWeight.Bold)
         Switch(checked = enabled, onCheckedChange = null)
     }
 }
@@ -468,7 +490,7 @@ internal fun HostGame(
                             }
                         }
                     }
-                    UrnSoundSwitch(settings.urnSound) { onSettings(settings.copy(urnSound = it)) }
+                    AudioControls(settings, onSettings)
                     Text("Voz del sorteo")
                     VoiceOptions(session.voice) { onSession(session.copy(voice = it)) }
                     TextButton(onClick = { onVoiceSample(session.voice) }, enabled = !announcing) { Text("Escuchar B5") }

@@ -106,6 +106,30 @@ class HostTest {
         assertEquals(player.cards, corners.cards)
     }
 
+    @Test fun musicSwitchPreservesVolumeAndMigratesLegacySilence() {
+        val defaults = HostSettings()
+        assertTrue(defaults.musicEnabled)
+        val silent = defaults.restoreMusic(0)
+        assertFalse(silent.musicEnabled)
+        assertEquals(20, silent.musicVolume)
+        val muted = defaults.restoreMusic(37, false).updatedFrom(defaults.newGame())
+        assertFalse(muted.musicEnabled)
+        assertEquals(37, muted.copy(musicEnabled = true).musicVolume)
+        assertTrue(defaults.restoreMusic(1).musicEnabled)
+    }
+
+    @Test fun musicVolumeIsIndependentOfVoiceAndUrn() {
+        val initial = HostSettings()
+        assertEquals(20, initial.musicVolume)
+        for (level in listOf(1, 45, 100)) {
+            val saved = initial.copy(musicVolume = level, urnSound = false)
+                .updatedFrom(initial.newGame().copy(voice = Voice.Camila, called = listOf(5)))
+            assertEquals(level, saved.musicVolume)
+            assertFalse(saved.urnSound)
+            assertEquals(Voice.Camila, saved.voice)
+        }
+    }
+
     @Test fun urnSoundDefaultsOnAndStaysMutedAcrossDrawsAndNewGames() {
         val defaults = HostSettings()
         assertTrue(defaults.urnSound)

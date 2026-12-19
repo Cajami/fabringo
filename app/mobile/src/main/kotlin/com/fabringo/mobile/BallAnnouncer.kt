@@ -28,7 +28,43 @@ internal class BallAnnouncer(context: Application) : AndroidViewModel(context) {
     var playing by mutableStateOf(false)
         private set
 
-    override fun onCleared() = stop()
+    override fun onCleared() {
+        updateMusic(false, 0)
+        stop()
+    }
+
+    private var music: MediaPlayer? = null
+    private var volume = 0
+    private var celebrating = false
+
+    fun updateMusic(started: Boolean, percent: Int) {
+        volume = if (started) percent else 0
+        if (!started) {
+            music?.release()
+            music = null
+            return
+        }
+        syncMusic()
+    }
+
+    private fun syncMusic() {
+        if (volume == 0 || celebrating) {
+            music?.takeIf { it.isPlaying }?.pause()
+            return
+        }
+        val player = music ?: MediaPlayer.create(getApplication<Application>(), R.raw.christmas)?.apply {
+            music = this
+            isLooping = true
+            setOnErrorListener { failed, _, _ ->
+                if (music === failed) music = null
+                failed.release()
+                true
+            }
+        } ?: return
+        val level = volume / 100f
+        player.setVolume(level, level)
+        if (!player.isPlaying) player.start()
+    }
 
     private val assets = context.assets
     private var active: MediaPlayer? = null
@@ -38,11 +74,15 @@ internal class BallAnnouncer(context: Application) : AndroidViewModel(context) {
     }
 
     fun review(clip: String?) {
-        if (clip == null) stop() else play("results/$clip.ogg", "resultado $clip")
+        if (clip == null) stop() else play("results/$clip.ogg", "resultado $clip", clip == "winner")
     }
 
-    private fun play(path: String, description: String) {
+    private fun play(path: String, description: String, winner: Boolean = false) {
         stop()
+        if (winner) {
+            celebrating = true
+            syncMusic()
+        }
         val player = MediaPlayer()
         active = player
         playing = true
@@ -82,5 +122,9 @@ internal class BallAnnouncer(context: Application) : AndroidViewModel(context) {
         active = null
         player.release()
         playing = false
+        if (celebrating) {
+            celebrating = false
+            syncMusic()
+        }
     }
 }

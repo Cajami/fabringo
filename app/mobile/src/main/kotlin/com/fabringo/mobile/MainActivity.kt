@@ -92,18 +92,28 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         foreground = true
+        syncMusic()
     }
 
     override fun onStop() {
         foreground = false
-        if (!isChangingConfigurations) announcer.stop()
+        if (!isChangingConfigurations) {
+            syncMusic()
+            announcer.stop()
+        }
         super.onStop()
+    }
+
+    private fun syncMusic() {
+        val started = (active as? Session.Host)?.called?.isNotEmpty() == true
+        announcer.updateMusic(started && settings.musicEnabled, if (foreground) settings.musicVolume else 0)
     }
 
     private fun updateSettings(value: HostSettings) {
         if (settings == value) return
         settings = value
         storage.saveSettings(value)
+        syncMusic()
     }
 
     private fun updateSession(session: Session?) {
@@ -111,6 +121,7 @@ class MainActivity : ComponentActivity() {
         val previous = active as? Session.Host
         storage.save(session)
         active = session
+        syncMusic()
         if (session is Session.Host && previous != null && session.called.size > previous.called.size) {
             announcer.announce(session.called.last(), session.voice)
         } else if (session == null) {
