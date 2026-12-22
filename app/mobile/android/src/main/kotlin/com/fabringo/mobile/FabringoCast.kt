@@ -109,7 +109,7 @@ internal class FabringoCast(
                         if (BuildConfig.DEBUG) router.removeCallback(probe)
                         handler.postDelayed({
                             if (!closed && session == null) finish(
-                                if (filtered) "Hay dispositivos Cast, pero ninguno ofrece Fabringo. Revisa el registro de prueba en Google Cast."
+                                if (filtered) "No hay televisores disponibles para Fabringo."
                                 else null
                             )
                         }, 1500)
@@ -165,7 +165,7 @@ internal class FabringoCast(
 
     override fun onSessionStarting(value: CastSession) { session = value }
     override fun onSessionStarted(value: CastSession, id: String) = attach(value)
-    override fun onSessionStartFailed(value: CastSession, error: Int) = finish("No se pudo iniciar Chromecast ($error).")
+    override fun onSessionStartFailed(value: CastSession, error: Int) = finish("No se pudo iniciar Chromecast.")
     override fun onSessionEnding(value: CastSession) = Unit
     override fun onSessionEnded(value: CastSession, error: Int) {
         if (!closed) {

@@ -1,0 +1,14 @@
+<es-419>
+¡Lleva el bingo a tu TV, PC o laptop! Controla el sorteo desde tu móvil y usa Chromecast o vincula la pantalla con un QR.
+
+Disfruta de música navideña con volumen ajustable y escucha el resultado al verificar una cartilla.
+
+En Jugador, agrega o elimina cartillas antes de marcar. Cada número se marca o desmarca en todas tus cartillas. Si completas una, Fabringo te la muestra en dorado. ¡Juega otra ronda con las mismas cartillas!
+</es-419>
+<en-US>
+Bring bingo to your TV, PC or laptop! Control the draw from your phone and use Chromecast or link the screen with a QR code.
+
+Enjoy Christmas music with adjustable volume and hear the result in Spanish when you check a card.
+
+As a player, add or remove cards before marking any numbers. Tap once to mark or unmark a number on all your cards. Fabringo brings winning cards into view and highlights them in gold. Play another round with the same cards!
+</en-US>

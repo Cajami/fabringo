@@ -201,8 +201,36 @@ function castClip(url,signal,muted,rev){
   let playing=0,waits=0
   return new Promise((resolve,reject)=>{
     const timeout=setTimeout(()=>finish(5),4000)
+    let videoFrame,paintFrame,revealTimer,priming=false
+    function clearReveal(){
+      priming=false
+      clearTimeout(revealTimer)
+      cancelAnimationFrame(paintFrame)
+      if(videoFrame!=null)media.cancelVideoFrameCallback?.(videoFrame)
+      videoFrame=null
+      media.classList.remove('priming')
+    }
+    function reveal(){
+      if(!priming)return
+      clearReveal()
+      media.classList.add('running')
+    }
+    function showMix(){
+      // Keep the opaque still over the decoder until a frame reaches the compositor.
+      priming=true
+      media.classList.add('priming')
+      // Some Cast receivers lack video callbacks or suppress them under an overlay.
+      revealTimer=setTimeout(reveal,200)
+      if(media.requestVideoFrameCallback){
+        videoFrame=media.requestVideoFrameCallback(()=>{
+          videoFrame=null
+          if(priming)paintFrame=requestAnimationFrame(reveal)
+        })
+      }
+    }
     function finish(failure=0){
       clearTimeout(timeout)
+      clearReveal()
       const error=media.error?.code||failure
       const quality=video&&media.getVideoPlaybackQuality?.()
       media.classList.remove('running')
@@ -237,7 +265,7 @@ function castClip(url,signal,muted,rev){
       if(playing)return
       playing=performance.now()
       if(video){
-        media.classList.add('running')
+        showMix()
         try{receiver.sendCustomMessage(channel,senderId,{type:'mixStarted',rev})}catch{}
       }
     }

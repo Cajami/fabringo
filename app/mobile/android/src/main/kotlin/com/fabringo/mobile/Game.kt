@@ -51,6 +51,21 @@ internal sealed interface Session {
     }
 
     data class Player(val cards: List<BingoCard>, val pattern: Pattern = Pattern.Full) : Session {
+        val editable get() = cards.all { it.marks.isEmpty() }
+        val winners get() = cards.indices.filter { cards[it].remaining(pattern) == 0 }
+
+        fun replay() = copy(cards = cards.map { it.copy(marks = emptySet()) })
+
+        fun addCards(extra: List<BingoCard>): Player {
+            if (!editable || extra.isEmpty() || cards.size + extra.size > MaxCards) return this
+            val combined = cards + extra
+            if (combined.distinctBy { it.numbers }.size != combined.size) return this
+            return copy(cards = combined)
+        }
+
+        fun removeCard(card: BingoCard): Player =
+            if (editable && cards.size > 1) copy(cards = cards - card) else this
+
         fun toggleNumber(index: Int, position: Int): Player {
             val source = cards[index]
             val number = source.numbers[position]
@@ -124,16 +139,18 @@ internal fun reviewCardScan(text: String, accepted: Collection<String>): CardSca
     return CardScan.Ready(card)
 }
 
-internal fun generateCards(count: Int): List<BingoCard> {
-    require(count in 1..MaxCards)
+internal fun generateCards(count: Int, existing: List<BingoCard> = emptyList()): List<BingoCard> {
+    require(count in 1..(MaxCards - existing.size))
+    val excluded = existing.map { it.numbers }.toSet()
     val issued = linkedSetOf<List<Int>>()
     while (issued.size < count) {
         val columns = (0..4).map { column ->
             (column * 15 + 1..column * 15 + 15).shuffled().take(5)
         }
-        issued += List(25) { position ->
+        val numbers = List(25) { position ->
             if (position == FreeCell) 0 else columns[position % 5][position / 5]
         }
+        if (numbers !in excluded) issued += numbers
     }
     return issued.map { BingoCard(it) }
 }

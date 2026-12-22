@@ -170,7 +170,7 @@ internal fun HostSetup(
         }
         if (tv.connected) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("TV vinculada", Modifier.weight(1f), color = Gold)
+                Text("Pantalla vinculada", Modifier.weight(1f), color = Gold)
                 OutlinedButton(onClick = { tv.close() }) { Text("Desvincular") }
             }
         }
@@ -186,7 +186,7 @@ internal fun HostSetup(
                         FilterChip(filtered, { onSettings(settings.copy(filtered = true)) }, { Text("Solo letras del patrón") })
                     }
                     if (filtered && pattern in listOf(Pattern.H, Pattern.X)) {
-                        Text("Para cartillas con centro numérico, elige Todas (75). El filtro excluye la N.", color = Gold, fontSize = 13.sp)
+                        Text("Si hay un número en el centro, elige Todas (75).", color = Gold, fontSize = 13.sp)
                     }
                     if (!filtered || pattern.requiredColumns.size > 1) {
                         HorizontalDivider(color = BlueEdge.copy(alpha = .4f))

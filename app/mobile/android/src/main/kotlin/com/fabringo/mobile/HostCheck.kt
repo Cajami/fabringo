@@ -114,7 +114,7 @@ internal fun HostCheck(
                         Text(result.missing.joinToString("  ") { "${ballLetter(it)}$it" },
                             color = Gold, fontWeight = FontWeight.Bold)
                         if (result.missing.any { it !in session.pool }) {
-                            Text("El centro numérico está fuera del filtro de esta partida.", color = Ice)
+                            Text("El número del centro no participa en este sorteo.", color = Ice)
                         }
                     }
                 }

@@ -44,10 +44,10 @@ Cada partida tiene un solo dispositivo anfitrión. En el modo Chromecast, el mó
 ### Vincular una pantalla por internet
 
 1. Abre [Fabringo TV](https://fabringo-55657.web.app) en la TV o computadora. El QR y el código aparecen automáticamente y se renuevan cada cinco minutos hasta vincularse. Si aparece **Activar sonido**, pulsa **OK** en el mando, **Enter** en el teclado o haz clic antes de empezar. Hasta entonces el visor funciona en silencio.
-2. En la app de pruebas entra en **Anfitrión → Comenzar el bingo → TV** antes de empezar o durante la partida. Escanea el QR de TV o escribe su código de ocho caracteres (dos grupos de cuatro, con separación automática). No uses **Verificar QR**, que corresponde a las cartillas.
-3. Al aparecer **TV vinculada**, pulsa **Cerrar**. El móvil conserva los botones y el historial. La TV muestra el tablero, el patrón y las últimas bolas. Reproduce las voces, los efectos y la música. Controla el volumen del acompañamiento desde **Ajustes**.
+2. En Fabringo entra en **Anfitrión → Comenzar el bingo → TV** antes de empezar o durante la partida. En **Vincular pantalla**, escanea el QR de la otra pantalla o escribe su código de ocho caracteres (dos grupos de cuatro, con separación automática). No uses **Verificar QR**, que corresponde a las cartillas.
+3. Al aparecer **Pantalla vinculada**, pulsa **Cerrar**. El móvil conserva los botones y el historial. La TV muestra el tablero, el patrón y las últimas bolas. Reproduce las voces, los efectos y la música. Controla el volumen del acompañamiento desde **Ajustes**.
 4. **Verificar QR** muestra en la TV el escaneo y después una bolita con una cartilla ilustrativa. La imagen cambia al recibir cada aviso, aunque la voz siga cantando. Abrir la cámara mantiene el canto. Una cartilla válida lo interrumpe y activa la voz del resultado. Si gana, aparece una cartilla dorada con confeti. La cartilla real permanece en el móvil.
-5. **Terminar** con TV vinculada devuelve a la configuración de Anfitrión. La TV espera la siguiente partida sin pedir otro QR. Pulsa **Comenzar el bingo** para cargar el tablero vacío y **Comenzar** para sacar la primera bola. El enlace termina al salir de Anfitrión con **Volver**, al cerrar la app, al desvincular, al perder la conexión o tras 30 minutos sin actividad en la TV. La música de fondo puede seguir sonando y no reinicia el contador. El móvil no mide inactividad.
+5. **Terminar** devuelve a la configuración de Anfitrión incluso al jugar sin TV. Si hay una TV vinculada, espera la siguiente partida sin pedir otro QR. Pulsa **Comenzar el bingo** para cargar el tablero vacío y **Comenzar** para sacar la primera bola. El enlace termina al salir de Anfitrión con **Volver**, al cerrar la app, al desvincular, al perder la conexión o tras 30 minutos sin actividad en la TV. La música de fondo puede seguir sonando y no reinicia el contador. El móvil no mide inactividad.
 6. Para volver al móvil, pulsa **TV → Desvincular** o **Desvincular** en la pantalla. Al detectar la pérdida del enlace, el móvil retoma el sonido. Si una locución quedó sin confirmar y la app está en primer plano, la reproduce desde el inicio. Puedes vincular otro código sin perder el historial.
 
 La pantalla web usa Firebase Hosting, Authentication anónimo y Realtime Database. El enlace por QR puede funcionar en redes distintas.
@@ -160,7 +160,13 @@ La versión 0.1.9 ofrece el modo **Jugador**. En **Cartillas nuevas**, se elige 
 
 En horizontal, cuando hay espacio para dos columnas, **Cartillas nuevas** y **Cartillas con QR** aparecen lado a lado con la misma altura. Durante la partida, arriba se muestran el total de cartillas y **Terminar**. Debajo, las cartillas se recorren deslizando a los lados y cada una muestra su número original en el pie, por ejemplo **Cartilla 2 de 3**. El QR se abre desde el centro libre o desde el pie si el centro contiene un número. Al girar se mantienen las marcas y la referencia a la cartilla consultada. El escáner deja la cámara junto a las instrucciones y la revisión muestra la cartilla junto a las acciones de confirmación.
 
-En **Jugador**, la lista vertical y el carrusel conservan el orden de creación o importación. Al marcar o desmarcar un número en cualquier cartilla, se aplica el mismo estado en todas las que lo contienen. Cambiar el patrón o completar una cartilla mantiene la posición, el color de identificación y el QR de cada cartilla. El centro libre cuenta como cubierto y el centro con número se marca como las demás casillas.
+En **Jugador**, la lista vertical y el carrusel conservan el orden de creación o importación. Al marcar o desmarcar un número en cualquier cartilla, se aplica el mismo estado en todas las que lo contienen. Cambiar el patrón o completar una cartilla conserva el orden y los QR. El centro libre cuenta como cubierto y el centro con número se marca como las demás casillas.
+
+Mientras ninguna cartilla tenga marcas, toca el contador de cartillas para abrir **Agregar cartillas** o **Eliminar cartillas**. Puedes combinar cartillas generadas y escaneadas sin repetirlas hasta un máximo de diez. Al eliminar, desliza a la izquierda o a la derecha o toca la papelera. Se elimina de inmediato. **Listo** cierra este modo. La última cartilla se conserva. Al quitar todas las marcas vuelven a estar disponibles las opciones de edición.
+
+Cuando una cartilla completa el patrón, la vista se desplaza a la primera ganadora sin reordenar las cartillas. El aviso dorado inferior indica el número de la cartilla o el total de ganadoras. **Ver otra** permite recorrerlas. El aviso se actualiza al quitar marcas o cambiar el patrón. El resultado se basa en las marcas del jugador y el anfitrión lo comprueba por QR.
+
+En Jugador, **Terminar** ofrece **Jugar de nuevo** para limpiar las marcas manteniendo el patrón, **Terminar la partida** para volver a elegir o escanear cartillas, y **Seguir jugando** para cancelar. Desde la preparación de cualquiera de los dos modos, **Volver** regresa a la pantalla principal.
 
 En 0.1.10, **Patrón** junto a **Terminar** abre las doce figuras en Jugador. La selección se aplica a todas las cartillas y se guarda con la partida, sin alterar los QR ni las marcas. Empieza en **Cartón lleno**. Para otras figuras, las casillas necesarias se resaltan en amarillo. El pie cuenta solo los números pendientes del patrón desde cinco y muestra **✓ Patrón completo** al completarlo. Es una ayuda basada en las marcas manuales. El Anfitrión comprueba el resultado con su propio historial.
 
@@ -184,22 +190,33 @@ Para compilar en Windows, usa Android SDK 36 y JDK 21. En este equipo se verific
 
 ```powershell
 $env:JAVA_HOME = 'C:/Program Files/Android/Android Studio1/jbr'
-.\gradlew.bat assembleDebug lintDebug
+.\gradlew.bat assembleDebug lintDebug testDebugUnitTest
 ```
 
-El proyecto fija Gradle 9.1.0, Android Gradle Plugin 9.0.1 y Compose BOM 2025.08.00. La APK de depuración se genera en `app/mobile/android/build/outputs/apk/debug/Fabringo-debug.apk`. Se verificaron la compilación, la firma de depuración y la codificación y lectura de 200 QR generados con cartillas de prueba. Las pruebas de uso de la aplicación, incluida la lectura con cámara, quedan pendientes en el Android físico del usuario. [Compatibilidad de Android Gradle Plugin 9.0.1](https://developer.android.com/build/releases/agp-9-0-0-release-notes)
+El proyecto fija Gradle 9.1.0, Android Gradle Plugin 9.0.1 y Compose BOM 2025.08.00. La APK de depuración se genera en `app/mobile/android/build/outputs/apk/debug/Fabringo-debug.apk`. Se verificaron la compilación, la firma de depuración y la codificación y lectura de 200 QR generados con cartillas de prueba. La prueba automatizada usa cartillas en memoria. La lectura de un QR con la cámara se prueba por separado. [Compatibilidad de Android Gradle Plugin 9.0.1](https://developer.android.com/build/releases/agp-9-0-0-release-notes)
 
-### Entrega 0.1.12 para Google Play e instalación directa
+### Pruebas de interfaz en Android
 
-**Fabringo 0.1.12** (`versionCode 13`) incluye música navideña, TV web, Google Cast, ajustes agrupados y marcado compartido en Jugador. Las [notas en español e inglés](app/mobile/android/release-notes/0.1.12.txt) incluyen los efectos y la verificación con voz de 0.1.11 para quienes actualicen desde 0.1.10. La versión 0.1.12 requiere la configuración de producción de Firebase indicada en [la guía de TV](firebase/README.md).
+`PlayerFlowTest` usa partidas en memoria con la variante de pruebas. Comprueba el desplazamiento a las ganadoras, la recuperación del QR, la repetición, la edición de cartillas y la vuelta a la preparación de cada modo. Para repetirlo con un móvil desbloqueado, ejecuta desde `app/mobile/android` con ADB disponible y prueba en ambas orientaciones.
 
-La firma coincide con la del APK de distribución directa 0.1.11. La instalación comprobada de Google Play usa otro certificado. Para conservar los datos de esa instalación, espera la actualización desde la tienda.
+```powershell
+.\gradlew.bat assembleDebug assembleDebugAndroidTest
+adb install -r build/outputs/apk/debug/Fabringo-debug.apk
+adb install -r build/outputs/apk/androidTest/debug/Fabringo-debug-androidTest.apk
+adb shell am instrument -w com.cajami.fabringo.debug.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+### Entrega 0.1.13 para Google Play e instalación directa
+
+**Fabringo 0.1.13** (`versionCode 14`) incorpora avisos de cartillas ganadoras y permite editar las cartillas y repetir la partida. El menú identifica con iconos las acciones para agregar y eliminar. La confirmación separa las opciones de volver a jugar, terminar y continuar. Las [notas en español e inglés](app/mobile/android/release-notes/0.1.13.txt) incluyen también las novedades de TV y música. La entrega requiere la configuración de producción indicada en [la guía de TV](firebase/README.md).
+
+La firma coincide con la del APK de distribución directa 0.1.12. La instalación comprobada de Google Play usa otro certificado. Para conservar los datos de esa instalación, espera la actualización desde la tienda.
 
 ### Release para Google Play
 
-La versión preparada para Google Play es **Fabringo 0.1.12**, `versionCode 13`, con identificador `com.cajami.fabringo`, Android mínimo API 24 y objetivo API 36. El AAB se firma con la clave de subida configurada localmente. Play App Signing se configura por aplicación y Google usa la clave de firma configurada para distribuir los APK de Fabringo. [Firma de aplicaciones](https://developer.android.com/studio/publish/app-signing) · [Requisitos de nivel de API](https://support.google.com/googleplay/android-developer/answer/11926878)
+La versión preparada para Google Play es **Fabringo 0.1.13**, `versionCode 14`, con identificador `com.cajami.fabringo`, Android mínimo API 24 y objetivo API 36. El AAB se firma con la clave de subida configurada localmente. Play App Signing se configura por aplicación y Google usa la clave de firma configurada para distribuir los APK de Fabringo. [Firma de aplicaciones](https://developer.android.com/studio/publish/app-signing) · [Requisitos de nivel de API](https://support.google.com/googleplay/android-developer/answer/11926878)
 
-Se verificaron las firmas del AAB y el APK con los certificados de 0.1.11, los manifiestos y la presencia de 307 archivos de audio en cada paquete. Las 16 pruebas unitarias pasaron. Lint de producción informó 14 advertencias y ningún error. Las copias verificadas están fuera de Git en `work/entregas/0.1.12-13/Fabringo-0.1.12-13.aab` y `work/entregas/0.1.12-13/Fabringo-0.1.12-13.apk`.
+Se verificaron las firmas del AAB y el APK con los certificados de 0.1.12, los manifiestos y la presencia de 307 archivos de audio en cada paquete. Pasaron las 18 pruebas unitarias y las cuatro pruebas de interfaz en vertical y horizontal en el móvil. Lint de producción informó 15 advertencias y ningún error. Las copias verificadas están fuera de Git en `work/entregas/0.1.13-14/Fabringo-0.1.13-14.aab` y `work/entregas/0.1.13-14/Fabringo-0.1.13-14.apk`.
 
 En el equipo de publicación, consulta `work/firma-android-local.md` para localizar el archivo de propiedades de firma y ejecutar el flujo con la ruta local. Esta guía queda fuera de Git. El ejemplo siguiente usa una ruta ficticia.
 

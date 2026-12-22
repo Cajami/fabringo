@@ -95,19 +95,19 @@ internal fun CardCamera(count: Int, wide: Boolean, onBack: () -> Unit, tv: Boole
     val canScan = hasCamera && granted
     val instructions: @Composable () -> Unit = {
         TextButton(onClick = onBack) { Text("Volver") }
-        Text(if (tv) "Vincular TV" else "Escanear cartilla", color = Gold, fontWeight = FontWeight.Black,
+        Text(if (tv) "Vincular pantalla" else "Escanear cartilla", color = Gold, fontWeight = FontWeight.Black,
             style = if (wide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium)
         if (count > 0) Text(addedCardsLabel(count), color = Ice)
         when {
             !hasCamera -> Text("Este dispositivo no tiene una cámara disponible.", color = Ice)
             !granted -> {
-                Text("Permite el acceso a la cámara para leer el QR de la cartilla.", color = Ice)
+                Text("Permite usar la cámara para leer el QR.", color = Ice)
                 Button(onClick = { requestPermission.launch(Manifest.permission.CAMERA) }) { Text("Permitir cámara") }
                 TextButton(onClick = {
                     context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
                 }) { Text("Abrir ajustes") }
             }
-            else -> Text(if (tv) "Apunta al QR de la pantalla de TV." else "Coloca el QR de la cartilla dentro del recuadro.", color = Ice)
+            else -> Text(if (tv) "Apunta al QR de la otra pantalla." else "Coloca el QR de la cartilla dentro del recuadro.", color = Ice)
         }
     }
     if (wide && canScan) {

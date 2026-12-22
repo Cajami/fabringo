@@ -28,6 +28,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -52,6 +55,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 
 class MainActivity : FragmentActivity() {
     private lateinit var storage: SessionStore
@@ -156,7 +161,7 @@ private val GameColors = darkColorScheme(
 private enum class Setup { Home, Host, Player }
 
 @Composable
-private fun Fabringo(
+internal fun Fabringo(
     session: Session?,
     foreground: Boolean,
     announcing: Boolean,
@@ -171,6 +176,7 @@ private fun Fabringo(
 ) {
     var setup by rememberSaveable { mutableStateOf(Setup.Home) }
     var askToEnd by rememberSaveable { mutableStateOf(false) }
+    var round by rememberSaveable { mutableIntStateOf(0) }
     val back = {
         if (session != null) askToEnd = true else {
             if (setup == Setup.Host) {
@@ -187,7 +193,9 @@ private fun Fabringo(
             session, foreground && !askToEnd, announcing, { askToEnd = true },
             onSession, onVoiceSample, onReviewAudio, settings, onSettings, tv,
         )
-        is Session.Player -> PlayerGame(session, { askToEnd = true }, onMarkCard) { onSession(session.copy(pattern = it)) }
+        is Session.Player -> key(round) {
+            PlayerGame(session, { askToEnd = true }, onMarkCard, onSession)
+        }
         null -> when (setup) {
             Setup.Home -> Welcome(
                 onHost = { setup = Setup.Host },
@@ -205,21 +213,58 @@ private fun Fabringo(
     }
 
     if (askToEnd && session != null) {
-        AlertDialog(
+        fun finishGame() {
+            askToEnd = false
+            setup = if (session is Session.Host) Setup.Host else Setup.Player
+            onSession(null)
+        }
+        if (session is Session.Player) {
+            PlayerEndDialog(
+                resume = { askToEnd = false },
+                replay = {
+                    askToEnd = false
+                    round++
+                    onSession(session.replay())
+                },
+                finish = ::finishGame,
+            )
+        } else AlertDialog(
             onDismissRequest = { askToEnd = false },
             title = { Text("¿Terminar la partida?") },
-            text = { Text(if (session is Session.Host && tv.connected)
-                "Se borrará la partida y la TV seguirá vinculada para la siguiente. Al salir de Anfitrión se desconectará."
-                else "Se eliminará la partida activa guardada en este dispositivo.") },
+            text = { Text(if (tv.connected) "La pantalla seguirá vinculada para la siguiente partida."
+                else "Volverás a preparar el bingo.") },
             confirmButton = {
-                TextButton(onClick = {
-                    askToEnd = false
-                    if (session is Session.Host && tv.connected) setup = Setup.Host
-                    onSession(null)
-                }) { Text("Terminar") }
+                TextButton(onClick = ::finishGame) { Text("Terminar") }
             },
             dismissButton = { TextButton(onClick = { askToEnd = false }) { Text("Continuar") } },
         )
+    }
+}
+
+@Composable
+private fun PlayerEndDialog(resume: () -> Unit, replay: () -> Unit, finish: () -> Unit) {
+    Dialog(onDismissRequest = resume, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(
+            modifier = Modifier.padding(16.dp).widthIn(max = 440.dp).fillMaxWidth(),
+            shape = RoundedCornerShape(26.dp),
+            color = Navy,
+            border = BorderStroke(1.dp, BlueEdge.copy(alpha = .45f)),
+        ) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text("¿Qué quieres hacer?", Modifier.padding(vertical = 6.dp),
+                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = Color.White)
+                ActionCard("Jugar de nuevo", "Mismas cartillas, sin marcas.", R.drawable.ic_replay, true, replay)
+                ActionCard("Terminar la partida", "Volver a elegir cartillas.", R.drawable.ic_exit_game, false, finish)
+                HorizontalDivider(color = BlueEdge.copy(alpha = .35f))
+                TextButton(onClick = resume, modifier = Modifier.fillMaxWidth()) {
+                    Icon(painterResource(R.drawable.ic_resume), null, Modifier.size(20.dp))
+                    Text("Seguir jugando", Modifier.padding(start = 8.dp), fontWeight = FontWeight.Bold)
+                }
+            }
+        }
     }
 }
 
@@ -243,14 +288,14 @@ private fun Welcome(onHost: () -> Unit, onPlayer: () -> Unit) {
             Text("Bingo de 75 bolas", color = Ice)
         }
         val roles: @Composable () -> Unit = {
-            WelcomeRole(
+            ActionCard(
                 title = "Anfitrión",
                 detail = "Dirige el sorteo",
                 icon = R.drawable.ic_role_host,
                 emphasized = false,
                 onClick = onHost,
             )
-            WelcomeRole(
+            ActionCard(
                 title = "Jugador",
                 detail = "Genera o escanea cartillas",
                 icon = R.drawable.ic_role_player,
@@ -303,7 +348,7 @@ private fun Welcome(onHost: () -> Unit, onPlayer: () -> Unit) {
 }
 
 @Composable
-private fun WelcomeRole(
+private fun ActionCard(
     title: String,
     detail: String,
     @DrawableRes icon: Int,

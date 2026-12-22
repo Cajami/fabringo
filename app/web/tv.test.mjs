@@ -79,6 +79,14 @@ test('Cast simulado entrega una sola invitación privada y usa el tablero con au
     window.originalCell=document.querySelector('#board b')
     window.ballFrames=[]
     window.resultFrames=[]
+    const player=document.querySelector('#player')
+    const firstFrame=player.requestVideoFrameCallback.bind(player)
+    player.requestVideoFrameCallback=callback=>{
+      window.coveredAtStart=player.classList.contains('priming') &&
+        getComputedStyle(player).visibility==='visible' &&
+        getComputedStyle(document.querySelector('#rest')).visibility==='visible'
+      return firstFrame(callback)
+    }
     let presented=null,result=null
     function sample(){
       const ball=document.querySelector('#ball')
@@ -105,6 +113,7 @@ test('Cast simulado entrega una sola invitación privada y usa el tablero con au
   const start=Date.now()
   await set(ref(db,path+'/state'),{...initial,rev:2,event:'mix'})
   await page.waitForSelector('.mixing #player.running')
+  assert.equal(await page.evaluate(()=>window.coveredAtStart),true)
   assert.equal(await page.isVisible('#rest'),false)
   await waitForAck(2)
   assert.equal(await page.isVisible('#rest'),true)
@@ -131,7 +140,11 @@ test('Cast simulado entrega una sola invitación privada y usa el tablero con au
   assert.ok(downloads.includes('/cast/calls/female/05.m4a'))
   assert.equal(downloads.includes('/urn_mix.wav'),false)
   assert.equal(await page.getAttribute('#player','src'),'cast/mix.mp4')
+  // Older receivers have no frame callback. The cover must still lift.
+  await page.evaluate(()=>{document.querySelector('#player').requestVideoFrameCallback=undefined})
   await set(ref(db,path+'/state'),{...initial,rev:4,event:'mix',called:'05',music:12,urn:false})
+  await page.waitForSelector('.mixing #player.running')
+  assert.equal(await page.isVisible('#rest'),false)
   await waitForAck(4)
   assert.ok(await page.evaluate(()=>document.querySelector('#player').muted))
   assert.equal(await page.isVisible('#rest'),true)

@@ -27,10 +27,11 @@ android {
 
     defaultConfig {
         applicationId = "com.cajami.fabringo"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 24
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.1.12"
+        versionCode = 14
+        versionName = "0.1.13"
     }
 
     buildFeatures {
@@ -110,6 +111,9 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-database")
     testImplementation("junit:junit:4.13.2")
+    androidTestImplementation(platform("androidx.compose:compose-bom:2025.08.00"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     constraints {
         implementation("androidx.fragment:fragment:1.9.1") {
             because("CameraX trae Fragment 1.1.0 mediante AppCompat y Google Play lo marca como obsoleto.")

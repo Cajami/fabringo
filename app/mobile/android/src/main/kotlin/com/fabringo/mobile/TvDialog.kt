@@ -49,20 +49,20 @@ internal fun TvDialog(tv: TvLink, dismiss: () -> Unit) {
     }
     AlertDialog(
         onDismissRequest = close,
-        title = { Text(if (tv.connected) "TV vinculada" else "Vincular TV") },
+        title = { Text(if (tv.connected) "Pantalla vinculada" else "Vincular pantalla") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 when {
                     tv.connected && tv.casting -> Text("Transmitiendo el tablero y el sonido por Chromecast.")
-                    tv.connected -> Text("El tablero está en la TV. Si aparece el aviso de sonido, pulsa OK en el mando.")
+                    tv.connected -> Text("Si aparece «Activar sonido» en la otra pantalla, púlsalo.")
                     tv.pending -> {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                         Text("Esperando a la pantalla…")
                     }
                     else -> {
-                        Text("Abre esta dirección en el navegador de tu TV. El QR aparecerá automáticamente.")
+                        Text("Abre esta página en tu TV, PC o laptop.")
                         Text(TvUrl, color = Gold)
-                        Button(onClick = { scan = true }, modifier = Modifier.fillMaxWidth()) { Text("Escanear QR de TV") }
+                        Button(onClick = { scan = true }, modifier = Modifier.fillMaxWidth()) { Text("Escanear QR de la pantalla") }
                         OutlinedTextField(
                             value = input,
                             onValueChange = { input = it.uppercase().filter(Char::isLetterOrDigit).take(8) },
@@ -73,7 +73,6 @@ internal fun TvDialog(tv: TvLink, dismiss: () -> Unit) {
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                         )
                         tv.error?.let { Text(it, color = Gold) }
-                        Text("Solo comparte el sorteo por Firebase. No se envían cartillas ni imágenes.", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }

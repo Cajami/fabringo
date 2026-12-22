@@ -41,4 +41,35 @@ class PlayerTest {
         assertEquals(listOf(4, 4, 3), marked.cards.map { it.remaining(game.pattern) })
         assertEquals(game, marked.toggleNumber(2, 2))
     }
+
+    @Test fun sharedTapCompletesTwoRemoteCardsAndUndoRemovesBothWins() {
+        val cards = (6..15).map { card(0 to it) }.toMutableList()
+        for (i in listOf(7, 9)) cards[i] = cards[i].copy(marks = setOf(0, 4, 20))
+        val game = Session.Player(cards, Pattern.Corners)
+        val marked = game.toggleNumber(1, 24)
+        assertEquals(listOf(7, 9), marked.winners)
+        assertTrue(marked.copy(pattern = Pattern.Full).winners.isEmpty())
+        assertEquals(game, marked.toggleNumber(9, 24))
+        assertEquals(Pattern.Corners, marked.replay().pattern)
+        assertTrue(marked.replay().editable)
+        assertEquals(cards.map { it.qrText }, marked.replay().cards.map { it.qrText })
+    }
+
+    @Test fun editOnlyUnmarkedCardsWithinLimits() {
+        val first = card()
+        val one = Session.Player(listOf(first), Pattern.X)
+        assertSame(one, one.removeCard(first))
+        assertSame(one, one.addCards(listOf(first)))
+        val extra = generateCards(9, one.cards)
+        val full = one.addCards(extra)
+        assertEquals(10, full.cards.distinctBy { it.qrText }.size)
+        assertSame(full, full.addCards(listOf(card(0 to 9))))
+        val reduced = full.removeCard(extra.first())
+        assertEquals(one.cards + extra.drop(1), reduced.cards)
+        val playing = reduced.toggleNumber(0, 0)
+        assertFalse(playing.editable)
+        assertSame(playing, playing.removeCard(first))
+        assertSame(playing, playing.addCards(extra.take(1)))
+        assertEquals(reduced.cards + extra.first(), playing.toggleNumber(0, 0).addCards(extra.take(1)).cards)
+    }
 }

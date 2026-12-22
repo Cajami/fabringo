@@ -32,7 +32,7 @@ body[data-cast] #urn{position:relative;width:28vw}
 body[data-cast] #urn:after{display:none}
 #rest{display:block;width:100%;position:relative;background:#101c56}
 #player{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
-#player.running{visibility:visible}
+#player.priming,#player.running{visibility:visible}
 #player.running+#rest{visibility:hidden}
 body[data-cast] .reveal{animation:none}
 body[data-cast] #decor{display:none}

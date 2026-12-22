@@ -49,7 +49,7 @@ internal class TvLink(private val app: Application, private val audioChanged: (S
     private var revision = 0L
     private var generation = 0
     private val handler = Handler(Looper.getMainLooper())
-    private val lost = Runnable { close("Se perdió la conexión con la TV. El sorteo sigue en el móvil.") }
+    private val lost = Runnable { close("Se perdió la conexión con la pantalla. El sorteo sigue en el móvil.") }
     private var unconfirmedClip: String? = null
     private var cast: FabringoCast? = null
     var casting by mutableStateOf(false)
@@ -57,7 +57,7 @@ internal class TvLink(private val app: Application, private val audioChanged: (S
 
     fun chooseCast(activity: androidx.fragment.app.FragmentActivity) {
         if (pending || connected || host == null) return
-        if (BuildConfig.TV_APP.isBlank()) return close("Falta configurar Firebase para esta versión.")
+        if (BuildConfig.TV_APP.isBlank()) return close("No se puede vincular la pantalla.")
         val id = ++generation
         error = null
         casting = true
@@ -108,8 +108,8 @@ internal class TvLink(private val app: Application, private val audioChanged: (S
 
     fun connect(input: String) {
         if (pending || connected || host == null) return
-        val code = tvCode(input) ?: return close("Código de TV no válido.")
-        if (BuildConfig.TV_APP.isBlank()) return close("Falta configurar Firebase para esta versión.")
+        val code = tvCode(input) ?: return close("Código no válido.")
+        if (BuildConfig.TV_APP.isBlank()) return close("No se puede vincular la pantalla.")
         val id = if (casting) generation else ++generation
         error = null
         pending = true
@@ -146,7 +146,7 @@ internal class TvLink(private val app: Application, private val audioChanged: (S
                     }
                     override fun onDataChange(snapshot: DataSnapshot) {
                         if (id != generation) return
-                        if (connected && !snapshot.exists()) return close("La TV se desvinculó.")
+                        if (connected && !snapshot.exists()) return close("La pantalla se desvinculó.")
                         if (snapshot.getValue(Long::class.java) != revision) return
                         handler.removeCallbacks(lost)
                         val initial = pending
