@@ -1,6 +1,6 @@
 # Fabringo
 
-Para retomar el proyecto consulta [Estado del proyecto](README.md#estado-del-proyecto). Allí se distingue la entrega Android preparada de la publicación en Play Console y se indican las comprobaciones pendientes. La guía de [TV y Google Cast](firebase/README.md) describe las salas, la configuración local y el despliegue.
+Para retomar el proyecto consulta [Estado del proyecto](README.md#estado-del-proyecto). Allí se indican la versión publicada en producción en Google Play y las comprobaciones pendientes. La guía de [TV y Google Cast](firebase/README.md) describe las salas, la configuración local y el despliegue.
 
 ## Estado y desarrollo móvil
 
