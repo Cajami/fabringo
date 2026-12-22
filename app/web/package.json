@@ -1,0 +1,19 @@
+{
+  "name": "fabringo-tv",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:demo": "node build.mjs --demo",
+    "test": "node --test tv.test.mjs"
+  },
+  "dependencies": {
+    "firebase": "13.5.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "playwright-core": "1.52.0",
+    "pngjs": "5.0.0"
+  }
+}

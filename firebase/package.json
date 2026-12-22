@@ -1,0 +1,10 @@
+{
+  "name": "fabringo-rules-tests",
+  "private": true,
+  "scripts": {
+    "test": "node --test rooms.test.mjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0"
+  }
+}

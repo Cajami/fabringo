@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fabringo · Pantalla de TV</title>
+<link rel="icon" href="./logo.png"><link rel="stylesheet" href="./style.css">
+<script defer src="./tv.js"></script>
+</head>
+<body>
+<div id="decor" aria-hidden="true"></div>
+<main id="welcome">
+  <div class="hero">
+    <img src="logo.png" class="logo" alt="Fabringo">
+    <h1>Bingo en la tele</h1>
+    <p id="hint" role="status">Preparando el código…</p>
+    <button id="start" hidden>Reintentar</button>
+    <button id="sound" hidden>OK · Activar sonido</button>
+  </div>
+  <div class="ticket" hidden>
+    <h2>Escanea el QR</h2>
+    <canvas id="qr" aria-label="Código para vincular la pantalla"></canvas>
+    <div>O escribe este código en el móvil</div>
+    <strong id="code"></strong>
+    <span id="timer"></span>
+  </div>
+</main>
+<main id="game" hidden>
+  <header><img src="logo.png" alt="Fabringo"><div id="pattern"></div><div id="name"></div><div id="count"></div></header>
+  <div id="stage">
+    <div id="urn"><div id="drum"><div id="glass"></div></div></div>
+    <div id="ball" hidden></div>
+    <strong id="status" role="status"></strong>
+  </div>
+  <section id="board" aria-label="Tablero de 75 bolas"></section>
+  <footer><b>Anteriores</b><div id="history"></div><button id="exit">Desvincular</button></footer>
+  <div id="notice" role="status" hidden></div>
+  <section id="waiting" role="status" hidden>
+    <img src="logo.png" alt="Fabringo">
+    <h2>Esperando la siguiente partida</h2>
+    <p>TV vinculada · El anfitrión prepara el bingo</p>
+  </section>
+</main>
+</body></html>

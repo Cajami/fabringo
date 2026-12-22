@@ -1,0 +1,21 @@
+Política de privacidad de Fabringo
+
+Esta política describe el uso de datos en la aplicación móvil de Fabringo.
+
+Cámara y códigos QR
+Fabringo pide acceso a la cámara al abrir el escáner. Analiza la imagen de la cámara en el dispositivo para leer los códigos QR de las cartillas o de vinculación de TV. Las imágenes de la cámara se descartan tras el análisis. En Ajustes de Android puedes revocar este permiso y seguir generando cartillas.
+
+Datos de la partida
+Las cartillas, sus marcas, el patrón y el historial de la partida activa se guardan en el almacenamiento privado de la aplicación en el dispositivo. Así puedes continuar si cierras la app. Al confirmar Terminar se elimina la partida activa. Las preferencias del Anfitrión se conservan en este dispositivo para las siguientes partidas. También puedes eliminar los datos locales desde Ajustes de Android o al desinstalar Fabringo.
+
+Uso y transferencia
+Puedes jugar sin vincular una TV y sin registrarte. Fabringo no incluye publicidad. Las imágenes y los números de las cartillas permanecen en el dispositivo.
+
+Vinculación opcional con TV
+Al vincular una pantalla por internet, Firebase Authentication asigna identificadores anónimos al móvil y al visor. Firebase procesa la dirección IP para proteger el acceso y prevenir abusos. Firebase Realtime Database recibe esos identificadores, el código temporal, los números cantados, el patrón, las preferencias de audio y los eventos del sorteo, incluido el tipo de resultado de una verificación. No se envían imágenes ni las cartillas escaneadas. El código permite vincular una pantalla durante cinco minutos. Durante la vinculación se registra la hora de la actividad del visor, incluidos los anuncios y efectos. La música de fondo no cuenta como actividad. El enlace se conserva entre partidas y caduca tras 30 minutos sin actividad en la TV. Se solicita borrar la sala al caducar el enlace, salir de Anfitrión, cerrar la aplicación, desvincular o perder la conexión. La caducidad de la sala no elimina las identidades anónimas de Firebase.
+
+Google Cast
+Al transmitir a una TV, Fabringo usa Google Cast para descubrir receptores y enviar la invitación de vinculación. El SDK de Cast envía a Google registros técnicos cifrados sobre la búsqueda de dispositivos, las sesiones, el móvil y la aplicación. Google indica que estos registros son anónimos y se agregan para mejorar el servicio. Puedes detener la transmisión desde Anfitrión.
+
+Contacto
+Para consultas sobre privacidad de Fabringo, escribe a javier2315@gmail.com.

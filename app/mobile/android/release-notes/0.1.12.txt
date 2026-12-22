@@ -1,0 +1,14 @@
+<es-419>
+¡Lleva el bingo a la TV! Transmite con Chromecast o vincula una pantalla desde el navegador y controla la partida desde tu móvil.
+
+En Anfitrión, disfruta de música navideña con volumen ajustable, activa o silencia el ánfora y escucha el resultado al verificar una cartilla por QR.
+
+En Jugador, marca o desmarca un número una sola vez en todas tus cartillas. Cada una conserva su lugar.
+</es-419>
+<en-US>
+Bring bingo to your TV! Cast with Chromecast or link a screen through its browser and control the game from your phone.
+
+As the host, enjoy Christmas music with adjustable volume, turn the ball mixer sound on or off, and hear the result in Spanish when you scan a card's QR code.
+
+As a player, tap a number once to mark or unmark it on all your cards. Each card stays in place.
+</en-US>

@@ -1,0 +1,25 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        "state": {
+          ".read": "auth != null && data.parent().child('expiresAt').isNumber() && data.parent().child('expiresAt').val() > now && (data.parent().child('hostUid').val() === auth.uid || data.parent().child('displays').child(auth.uid).val() === true)",
+          ".write": "auth != null && newData.exists() && data.parent().child('hostUid').val() === auth.uid && data.parent().child('expiresAt').isNumber() && data.parent().child('expiresAt').val() > now",
+          ".validate": "newData.hasChildren(['revision', 'phase', 'called']) && ((!data.exists() && newData.child('revision').val() === 1) || (data.exists() && newData.child('revision').val() === data.child('revision').val() + 1))",
+          "revision": {
+            ".validate": "newData.isNumber()"
+          },
+          "phase": {
+            ".validate": "newData.val() === 'ready' || newData.val() === 'mixing' || newData.val() === 'revealed' || newData.val() === 'paused' || newData.val() === 'ended'"
+          },
+          "called": {
+            ".validate": "newData.isString() && newData.val().matches(/^(0[1-9]|[1-6][0-9]|7[0-5]){0,75}$/)"
+          },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

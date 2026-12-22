@@ -1,0 +1,39 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "tv1": {
+      "$code": {
+        ".read": "auth != null && (data.child('display').val() === auth.uid || data.child('host').val() === auth.uid) && (data.child('created').val() > now - 1800000 || data.child('state/time').val() > now - 1800000 || data.child('activeAt').val() > now - 1800000)",
+        ".write": "auth != null && $code.matches(/^([A-HJ-NP-Z2-9]{8}){1,2}$/) && ((!data.exists() && newData.child('display').val() === auth.uid && newData.child('created').val() === now && !newData.hasChild('host') && !newData.hasChild('state') && !newData.hasChild('ack') && !newData.hasChild('activeAt')) || (!newData.exists() && (data.child('display').val() === auth.uid || data.child('host').val() === auth.uid)))",
+        ".validate": "newData.hasChildren(['created','display'])",
+        "created": { ".validate": "newData.isNumber()" },
+        "display": { ".validate": "newData.isString()" },
+        "host": {
+          ".write": "auth != null && data.parent().hasChild('display') && data.parent().child('display').val() !== auth.uid && !data.exists() && newData.val() === auth.uid && data.parent().child('created').val() + 300000 > now"
+        },
+        "activeAt": {
+          ".write": "auth != null && data.parent().child('display').val() === auth.uid && data.parent().hasChild('host') && (data.parent().child('created').val() > now - 1800000 || data.parent().child('state/time').val() > now - 1800000 || data.parent().child('activeAt').val() > now - 1800000) && newData.val() === now"
+        },
+        "ack": {
+          ".write": "auth != null && data.parent().child('display').val() === auth.uid && (data.parent().child('created').val() > now - 1800000 || data.parent().child('state/time').val() > now - 1800000 || data.parent().child('activeAt').val() > now - 1800000) && newData.isNumber() && newData.val() === data.parent().child('state/rev').val()"
+        },
+        "state": {
+          ".write": "auth != null && data.parent().child('host').val() === auth.uid && (data.parent().child('created').val() > now - 1800000 || data.parent().child('state/time').val() > now - 1800000 || data.parent().child('activeAt').val() > now - 1800000) && newData.exists()",
+          ".validate": "newData.hasChildren(['rev','called','pattern','filtered','music','urn','voice','event','time']) && newData.child('rev').val() === (data.exists() ? data.child('rev').val()+1 : 1) && newData.child('time').val() === now",
+          "rev": { ".validate": "newData.isNumber()" },
+          "time": { ".validate": "newData.isNumber()" },
+          "called": { ".validate": "newData.isString() && newData.val().matches(/^(0[1-9]|[1-6][0-9]|7[0-5]){0,75}$/)" },
+          "pattern": { ".validate": "newData.isString() && newData.val().matches(/^(Full|Column[BINGO]|H|Corners|X|Plus|O|Diamond)$/)" },
+          "filtered": { ".validate": "newData.isBoolean()" },
+          "music": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+          "urn": { ".validate": "newData.isBoolean()" },
+          "voice": { ".validate": "newData.isString() && newData.val().matches(/^(male|female|jorge|dalia)$/)" },
+          "event": { ".validate": "newData.isString() && newData.val().matches(/^(sync|mix|ball|one|two|three|more|winner|sample|settings|check|paused|waiting)$/)" },
+          "$other": { ".validate": false }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

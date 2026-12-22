@@ -1,4 +1,14 @@
 .agents/skills/
+.firebase/
+firebase-debug*.log
+database-debug*.log
+firebase-config.local.*
+/firebase/node_modules/
+/app/web/node_modules/
+/app/web/dist/
+/app/web/test-results/
+**/xcuserdata/
+**/DerivedData/
 # Material de trabajo local (capturas, muestras y campañas).
 /work/*
 !/work/fabringo-logo-transparente.png
