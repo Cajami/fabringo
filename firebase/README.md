@@ -14,6 +14,8 @@ El prototipo anterior `rooms.rules.json` presupone un servicio de altas de confi
 
 ## Receptor de Google Cast
 
+El receptor personalizado de Fabringo está publicado en Google Cast con el ID `36755870` y la URL [https://fabringo-55657.web.app/cast/](https://fabringo-55657.web.app/cast/). Ambas variantes de Android usan el mismo ID en `FabringoCast.kt`. Para un navegador se abre [la página principal](https://fabringo-55657.web.app/) y se vincula por QR o código. En Cast el móvil y el receptor deben estar en la misma red local y el enlace es automático.
+
 La compilación web genera también `dist/cast/index.html` con el SDK CAF v3 servido por Google. El receptor usa el canal `urn:x-cast:com.cajami.fabringo.pair` para responder al primer emisor que solicita el enlace. La respuesta contiene la invitación temporal y se dirige únicamente a ese emisor. Android la reclama mediante el mismo flujo de Firebase del visor manual. El QR y los botones del navegador permanecen ocultos en Cast.
 
 Durante el arranque Android puede repetir la solicitud de enlace. El receptor reenvía la misma invitación al mismo emisor hasta que se reclama. La compilación crea un MP4 H.264 Baseline de 480 × 448, 20 fps y 1,35 segundos con el audio del ánfora en AAC-LC. El video y el visor web comparten las trayectorias de las bolas. El receptor silencia el video cuando el anfitrión apaga el efecto. El receptor precarga la próxima mezcla al terminar el canto y muestra una imagen fija del ánfora antes y después del video. Al arrancar, la imagen fija cubre el video hasta que el receptor informa del primer fotograma y pasa al siguiente ciclo de dibujo. La cobertura dura como máximo 200 ms desde el inicio de reproducción si el receptor carece de esa señal o la retrasa. Al comenzar la reproducción envía `mixStarted` con la revisión al móvil por el canal Cast. Android ignora avisos de otros giros, arranca su animación al recibir el aviso y espera la confirmación final antes de sacar la bola. Si el aviso inicial se pierde, el móvil espera como máximo 1,8 segundos para iniciar el giro local. Una pérdida del enlace libera esa espera.
@@ -35,20 +37,22 @@ npm.cmd ci --prefix firebase --ignore-scripts
 npm.cmd ci --prefix app/web --ignore-scripts
 firebase.cmd emulators:exec --only database --project demo-fabringo "node --test --test-concurrency=1 firebase/rooms.test.mjs firebase/tv.test.mjs"
 npm.cmd --prefix app/web run build:demo
-firebase.cmd emulators:exec --only database,auth,hosting --project demo-fabringo "node --test app/web/tv.test.mjs"
+firebase.cmd emulators:exec --only database,auth,hosting --project demo-fabringo "node --test --test-force-exit app/web/tv.test.mjs"
 ```
 
 Los casos negativos de permisos producen avisos `permission_denied`. Para una prueba real, la variable `TV_SMOKE=live` cambia la prueba del navegador al sitio publicado. Usa una sala nueva y dos identidades de prueba. Ejecuta el archivo desde la raíz.
 
 ## Publicación
 
-Genera siempre una compilación de producción antes del despliegue. El comando publica los archivos de `app/web/dist` y las reglas de `firebase/database.rules.json`. No incluye el APK. El audio y el logo se copian desde el proyecto Android.
+Genera una compilación de producción antes del despliegue. La compilación de prueba usa la misma carpeta `app/web/dist`. Para un cambio del visor o del receptor, publica solo Hosting. El audio y el logo se copian desde el proyecto Android.
 
 ```powershell
 npm.cmd --prefix app/web run build
 if ($LASTEXITCODE -eq 0) {
-    firebase.cmd deploy --only "database,hosting" --project fabringo-55657
+    firebase.cmd deploy --only hosting --project fabringo-55657
 }
 ```
+
+Tras desplegar, termina la transmisión y vuelve a iniciarla para cargar la nueva versión del receptor. Si se mantienen el ID, la URL y el protocolo, un cambio visual del receptor se distribuye desde Hosting sin recompilar Android. Si también cambian las reglas de `firebase/database.rules.json`, pruébalas en el emulador antes de desplegarlas con `firebase.cmd deploy --only database --project fabringo-55657`.
 
 [Reglas de Realtime Database](https://firebase.google.com/docs/database/security/core-syntax) · [Pruebas con emuladores](https://firebase.google.com/docs/emulator-suite/connect_rtdb) · [Gestión de conexiones](https://firebase.google.com/docs/database/web/offline-capabilities)

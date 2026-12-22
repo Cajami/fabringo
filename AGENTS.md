@@ -1,5 +1,7 @@
 # Fabringo
 
+Para retomar el proyecto consulta [Estado del proyecto](README.md#estado-del-proyecto). Allí se distingue la entrega Android preparada de la publicación en Play Console y se indican las comprobaciones pendientes. La guía de [TV y Google Cast](firebase/README.md) describe las salas, la configuración local y el despliegue.
+
 ## Estado y desarrollo móvil
 
 - La aplicación de `app/mobile/android` usa Kotlin y Jetpack Compose. Para compilarla en Windows se usa JDK 21 y Android SDK 36. Las versiones del wrapper y de las dependencias están en `app/mobile/android/gradle/wrapper/gradle-wrapper.properties` y `app/mobile/android/build.gradle.kts`.

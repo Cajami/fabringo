@@ -1,12 +1,21 @@
 # Fabringo
 
-Fabringo es una app Android de bingo de 75 bolas con cartillas de 5 × 5 y columnas B, I, N, G y O. El modo **Jugador** permite generar, importar y marcar cartillas. Desde la versión 0.1.10, **Anfitrión** permite dirigir un sorteo local en vertical u horizontal y comprobar cartillas por QR. El sorteo en TV y la duplicación por Chromecast forman parte del alcance previsto.
+Fabringo es una app Android de bingo de 75 bolas con cartillas de 5 × 5. El Jugador marca sus cartillas y el Anfitrión dirige el sorteo desde el móvil. Puede mostrar el tablero y reproducir el audio en otra pantalla mediante un navegador o Google Cast.
+
+## Estado del proyecto
+
+- **Android 0.1.13 (14).** El código de la entrega está en `389c1d0` de `main`. Se generaron y verificaron el AAB y el APK firmados. Las copias locales están en `work/entregas/0.1.13-14/` y las [notas de Play](app/mobile/android/release-notes/0.1.13.txt) están en el repositorio. La variante instalada para pruebas es `com.cajami.fabringo.debug`.
+- **Google Play.** Falta confirmar en Play Console si se retiró la entrega anterior y si se envió o publicó la 0.1.13. Antes de preparar otra entrega, comprobar la versión y el código más alto ya utilizados. La [política de privacidad pública](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/) ya incluye Firebase y Google Cast. Revisar que la declaración de seguridad de los datos coincida con el uso actual de ambos servicios.
+- **Pantallas.** El [visor web](https://fabringo-55657.web.app/) y el [receptor Cast](https://fabringo-55657.web.app/cast/) están desplegados en Firebase Hosting. La aplicación de Google Cast `36755870` está publicada. Se confirmó la conexión desde un dispositivo sin registrar para pruebas. Falta confirmar en ese equipo si la última mejora eliminó el cuadro negro al iniciar el giro. Consulta la [guía de TV y Cast](firebase/README.md).
+- **Jugador.** Las cartillas conservan su orden. El marcado y desmarcado se aplican a todas. La vista se desplaza a la primera ganadora cuando se completa una nueva. La edición está disponible solo sin marcas. Al terminar se vuelve a la preparación del modo elegido.
+- **Pruebas.** Pasaron 18 pruebas unitarias y cuatro pruebas de interfaz en ambas orientaciones en el teléfono. Estas últimas utilizan partidas temporales. El escaneo con cámara y la reproducción en cada modelo de TV requieren comprobación física.
+- **Trabajo futuro.** [iOS](app/mobile/ios/README.md) tiene una carpeta reservada. El reparto de cartillas desde el anfitrión a otros móviles y una aplicación autónoma de TV con mando siguen en fase de propuesta.
 
 ## Bases del juego
 
 - **Sorteo.** Presenta los números uno por uno, con avance manual o automático. El Anfitrión elige el patrón ganador antes de iniciar y este queda fijo hasta el final.
-- **Cartillas de Jugador.** El Jugador marca manualmente los números conforme se cantan. El límite es de 10 cartillas por Jugador por partida, vinculada o independiente. Un límite de 15 se podrá evaluar para una segunda versión. El centro es libre, cuenta como marcado en todos los patrones y contiene el QR de la cartilla. Al tocarlo se abre una vista ampliada para escanear.
-- **Pantalla de TV.** El sorteo debe leerse desde el fondo de la sala. En la app instalable, el anfitrión configura y dirige la partida con el mando. Los controles deben tener un foco visible. [Diseño para TV](https://developer.android.com/design/ui/tv)
+- **Cartillas de Jugador.** Se pueden generar o escanear hasta diez por partida. En las generadas, el centro libre ya está cubierto y abre el QR. En las importadas con número en el centro, esa casilla se marca como las demás y el QR se abre desde el pie.
+- **Pantalla de TV.** El móvil dirige la partida. La pantalla vinculada muestra el tablero y reproduce los sonidos. El anfitrión comprueba los QR en el móvil.
 
 ### Patrones y ritmo del sorteo
 
@@ -34,12 +43,11 @@ El Anfitrión puede cambiar en cualquier momento entre **Bola siguiente** manual
 
 | Modo | Quién controla | Dónde se ve el sorteo |
 | --- | --- | --- |
-| App instalada en Android TV o Google TV | El anfitrión con el mando. | En la TV. La partida puede iniciarse y operarse desde la app de TV. |
 | Solo móvil | El anfitrión desde el móvil. | En el móvil del anfitrión. |
-| Pantalla web de TV (pruebas) | El anfitrión desde Android. | En el móvil y en un navegador compatible con audio Ogg y Web Audio. |
+| Pantalla web en TV, PC o laptop | El anfitrión desde Android. | En el móvil y en un navegador compatible con audio Ogg y Web Audio. |
 | Móvil con Chromecast | El anfitrión desde el móvil. | En el móvil y, al mismo tiempo, en la TV conectada al Chromecast. |
 
-Cada partida tiene un solo dispositivo anfitrión. En el modo Chromecast, el móvil mantiene el control, la configuración y el estado del sorteo. La TV reproduce los números de esa misma partida. La partida debe poder seguir en el móvil si se corta la transmisión.
+Cada partida tiene un solo dispositivo anfitrión. En el modo Chromecast, el móvil mantiene el control, la configuración y el estado del sorteo. La TV reproduce los números de esa misma partida. La partida continúa en el móvil si se corta la transmisión.
 
 ### Vincular una pantalla por internet
 
@@ -79,11 +87,11 @@ Si `standard` es positivo y `fabringo` es cero, el SDK detectó dispositivos que
 El Jugador anuncia «¡Bingo!» en persona. Ante un reclamo, el Anfitrión puede pausar el ritmo automático y validar sucesivamente las cartillas contra el mismo historial. Si dos cartillas resultan ganadoras, se reparte el premio. La partida termina cuando el Anfitrión pulsa **Terminar** y confirma la acción. El seguimiento continuo de cartillas y el botón del Jugador para anunciar bingo quedan fuera de esta fase.
 
 - **Sorteo desde el móvil.** Cuando un jugador canta bingo, el anfitrión escanea el QR y Fabringo dibuja la misma cartilla, con los números en sus posiciones originales. La pantalla de verificación marca automáticamente las casillas cuyos números ya salieron y muestra si se cumple el patrón ganador fijado al iniciar. La comprobación usa solo el historial del anfitrión. El QR identifica la disposición, sin acreditar quién recibió la cartilla.
-- **Sorteo desde la app de TV.** El anfitrión verifica los números uno por uno en la tarjeta del jugador, con el historial del sorteo en la TV y el patrón ganador como referencia. Esta modalidad se valida manualmente.
+- **Propuesta futura para una app autónoma de TV.** El anfitrión verifica los números uno por uno en la tarjeta del jugador, con el historial del sorteo en la TV y el patrón ganador como referencia. Esta modalidad se valida manualmente.
 
 ### Formato del QR para 75 bolas
 
-La propuesta recibida serializa una cartilla existente de 5 × 5 recorriendo sus filas de arriba abajo y sus columnas de izquierda a derecha. Cada posición ocupa dos dígitos ASCII, incluidos los ceros iniciales. El QR contiene únicamente el texto de 50 dígitos. El lector reconstruye las 25 posiciones mediante los pares consecutivos.
+Fabringo codifica cada cartilla de 5 × 5 recorriendo sus filas de arriba abajo y sus columnas de izquierda a derecha. Cada posición ocupa dos dígitos ASCII, incluidos los ceros iniciales. El QR contiene únicamente el texto de 50 dígitos. El lector reconstruye las 25 posiciones mediante los pares consecutivos.
 
 El Jugador puede importar este QR con la cámara y sin conexión. La app dibuja la cartilla para confirmar su contenido antes de agregarla y rechaza QR inválidos o disposiciones repetidas. Si el QR trae un número válido en el centro, la app lo conserva y el botón **Ver QR** queda debajo de la cartilla. Las cartillas generadas en Fabringo mantienen el centro libre. El lector de verificación del Anfitrión usa este mismo formato.
 
@@ -106,12 +114,14 @@ El bingo de 90 bolas suele usar 3 filas y 9 columnas por rangos numéricos, con 
 
 ## Relación entre sorteo y tarjetas
 
+En 0.1.13 las cartillas se juegan de forma independiente. La modalidad vinculada de la tabla es una propuesta para repartir cartillas a otros móviles. El QR de TV actual sirve exclusivamente para mostrar el sorteo.
+
 | Modo | Flujo | Alcance de la unicidad |
 | --- | --- | --- |
 | Independiente | El anfitrión dirige el sorteo. Cada jugador elige cuántas cartillas quiere y su móvil las genera de forma aleatoria. El marcado es manual. | El móvil evita tableros repetidos entre sus cartillas para esa partida. Puede haber coincidencias entre móviles. |
 | Vinculado | El Anfitrión crea la partida y muestra un QR para unirse. Cada Jugador envía su nombre o apodo al escanearlo. Si todavía no tiene uno, la app se lo pide. Se puede configurar de antemano desde el rol Jugador. El Anfitrión ve la lista de personas enlazadas, indica cuántas cartillas entrega a cada una y su dispositivo las genera y distribuye por Firebase. El Jugador recibe sus cartillas y las marca a mano. | El Anfitrión controla los duplicados al emitir las cartillas para la partida. |
 
-El QR de partida lo muestra el anfitrión y lo escanea el jugador para unirse. El QR de cartilla lo muestra el jugador y lo escanea el anfitrión cuando dirige desde el móvil. En una partida vinculada dirigida desde la TV, la TV muestra el QR para unirse y el anfitrión comprueba el bingo manualmente.
+En la propuesta de reparto, el QR de partida lo muestra el anfitrión y lo escanea el jugador para unirse. El QR de cartilla lo muestra el jugador y lo escanea el anfitrión cuando dirige desde el móvil. En una partida vinculada dirigida desde la TV, la TV muestra el QR para unirse y el anfitrión comprueba el bingo manualmente.
 
 ### Reparto y juego sin conexión
 
@@ -121,9 +131,9 @@ Como regla de inicio se propone que cada Jugador confirme que recibió y guardó
 
 ### Recuperación de la partida activa
 
-Cada dispositivo conserva una sola partida activa, sea como Anfitrión o Jugador, y guarda su progreso automáticamente. Al reabrir la app se recupera esa partida. El Anfitrión guarda localmente el patrón, el historial de bolas y, en el modo vinculado, los nombres de los Jugadores que recibieron cartillas. Cada Jugador guarda sus cartillas, sus marcas y el patrón elegido para la partida. El estado local recuperable del Anfitrión conserva la lista de participantes y prescinde de la asignación de cartillas por persona. Al confirmar **Terminar**, se elimina el estado local de la partida activa en ese dispositivo. El historial de partidas finalizadas queda fuera de esta versión. Si los teléfonos están sin conexión, se propone que cada Jugador cierre su partida local cuando el Anfitrión anuncie el fin.
+Cada móvil guarda una sola partida activa y la recupera al abrir la app. En Anfitrión se conservan el patrón, los ajustes y el historial de bolas. En Jugador se conservan las cartillas, las marcas y el patrón. Al confirmar **Terminar** se elimina la partida guardada y se vuelve a la preparación del mismo modo. Las preferencias del anfitrión se mantienen. No hay historial de partidas terminadas.
 
-Queda por definir si la unicidad se mide por disposición o por conjunto de números y el límite de Jugadores por partida vinculada.
+En el futuro reparto entre móviles queda por definir el límite de jugadores y si se evitarán también cartillas con los mismos números en distintas posiciones.
 
 ## Voz del sorteo
 
@@ -156,7 +166,7 @@ Diagnóstico del 22 de noviembre de 2026.
 
 El proyecto Android de Kotlin y Jetpack Compose se compila desde `app/mobile/android`. [iOS](app/mobile/ios/README.md) se reserva para después de la integración de TV y Chromecast. La pantalla web de TV se desarrolla en `app/web`. Una app independiente con mando para Android TV sería una etapa distinta.
 
-La versión 0.1.9 ofrece el modo **Jugador**. En **Cartillas nuevas**, se elige la cantidad de una a diez con los botones − y + y se pulsa **Generar cartillas**. En **Cartillas con QR**, se pulsa **Escanear QR**, se revisa cada cartilla y se pulsa **Agregar cartilla** para sumarla al contador. El jugador puede escanear otra o elegir **Empezar a jugar** con las confirmadas. Todas se marcan manualmente y tienen una vista de QR ampliado. La partida se guarda en el dispositivo y se elimina al terminar.
+En **Jugador** puedes generar o importar cartillas. En **Cartillas nuevas**, se elige la cantidad de una a diez con los botones − y + y se pulsa **Generar cartillas**. En **Cartillas con QR**, se pulsa **Escanear QR**, se revisa cada cartilla y se pulsa **Agregar cartilla** para sumarla al contador. El jugador puede escanear otra o elegir **Empezar a jugar** con las confirmadas. Todas se marcan manualmente y tienen una vista de QR ampliado. La partida se guarda en el dispositivo y se elimina al terminar.
 
 En horizontal, cuando hay espacio para dos columnas, **Cartillas nuevas** y **Cartillas con QR** aparecen lado a lado con la misma altura. Durante la partida, arriba se muestran el total de cartillas y **Terminar**. Debajo, las cartillas se recorren deslizando a los lados y cada una muestra su número original en el pie, por ejemplo **Cartilla 2 de 3**. El QR se abre desde el centro libre o desde el pie si el centro contiene un número. Al girar se mantienen las marcas y la referencia a la cartilla consultada. El escáner deja la cámara junto a las instrucciones y la revisión muestra la cartilla junto a las acciones de confirmación.
 
@@ -168,17 +178,17 @@ Cuando una cartilla completa el patrón, la vista se desplaza a la primera ganad
 
 En Jugador, **Terminar** ofrece **Jugar de nuevo** para limpiar las marcas manteniendo el patrón, **Terminar la partida** para volver a elegir o escanear cartillas, y **Seguir jugando** para cancelar. Desde la preparación de cualquiera de los dos modos, **Volver** regresa a la pantalla principal.
 
-En 0.1.10, **Patrón** junto a **Terminar** abre las doce figuras en Jugador. La selección se aplica a todas las cartillas y se guarda con la partida, sin alterar los QR ni las marcas. Empieza en **Cartón lleno**. Para otras figuras, las casillas necesarias se resaltan en amarillo. El pie cuenta solo los números pendientes del patrón desde cinco y muestra **✓ Patrón completo** al completarlo. Es una ayuda basada en las marcas manuales. El Anfitrión comprueba el resultado con su propio historial.
+**Patrón** junto a **Terminar** abre las doce figuras en Jugador. La selección se aplica a todas las cartillas y se guarda con la partida, sin alterar los QR ni las marcas. Empieza en **Cartón lleno**. Para otras figuras, las casillas necesarias se resaltan en amarillo. El pie cuenta solo los números pendientes del patrón desde cinco y muestra **✓ Patrón completo** al completarlo. Es una ayuda basada en las marcas manuales. El Anfitrión comprueba el resultado con su propio historial.
 
 En cartón lleno, el pie de cada cartilla muestra el número de casillas pendientes a la izquierda desde **Faltan 5** y mantiene el número original de la cartilla a la derecha. **Falta 1** da un pulso breve al marcar el penúltimo número. El centro libre ya cuenta como cubierto y un centro importado con número se marca como las demás casillas. En las cartillas coral, jade y ámbar, el encabezado y el pie comparten color. Las casillas pendientes tienen fondo claro y número oscuro. Al marcarlas, el fondo toma un tono de la cartilla y el número y el borde interior se ven en blanco. La X completa es semitransparente. Cuando se marcan todos los números, aparece **✓ Cartilla completa** y la cartilla se vuelve dorada. Las casillas marcadas pasan a fondo dorado y conservan el número blanco, la X completa y el borde blanco. Al quitar una marca vuelve la presentación de la cartilla en juego.
 
-En la versión 0.1.9 publicada en Play, **Anfitrión** muestra un aviso de desarrollo. En 0.1.10, **Anfitrión** permite configurar y dirigir el sorteo en vertical y horizontal según la orientación del dispositivo. La configuración incluye patrón ganador, bolas del sorteo, ritmo, música y efectos, y voz. Pulsa **Comenzar el bingo** para abrir el tablero y **Comenzar** para iniciar el sorteo. Después aparece **Bola siguiente** en manual o la cuenta regresiva en automático. La pantalla permanece encendida mientras la partida de Anfitrión esté visible. Durante la partida, **Ajustes** agrupa **Ritmo del sorteo**, **Música y efectos** y **Voz del sorteo**. **Cerrar** se mantiene visible al desplazarse. En pantallas anchas los grupos se distribuyen en dos columnas. La orientación sigue siempre la configuración del teléfono. Las preferencias se guardan localmente al cambiar cada opción, incluido el límite de rachas. Se recuperan al volver a Anfitrión aunque se haya salido sin empezar o se haya terminado la partida. Cada sorteo nuevo comienza sin bolas cantadas.
+**Anfitrión** permite configurar y dirigir el sorteo en vertical y horizontal según la orientación del dispositivo. La configuración incluye patrón ganador, bolas del sorteo, ritmo, música y efectos, y voz. Pulsa **Comenzar el bingo** para abrir el tablero y **Comenzar** para iniciar el sorteo. Después aparece **Bola siguiente** en manual o la cuenta regresiva en automático. La pantalla permanece encendida mientras la partida de Anfitrión esté visible. Durante la partida, **Ajustes** agrupa **Ritmo del sorteo**, **Música y efectos** y **Voz del sorteo**. **Cerrar** se mantiene visible al desplazarse. En pantallas anchas los grupos se distribuyen en dos columnas. La orientación sigue siempre la configuración del teléfono. Las preferencias se guardan localmente al cambiar cada opción, incluido el límite de rachas. Se recuperan al volver a Anfitrión aunque se haya salido sin empezar o se haya terminado la partida. Cada sorteo nuevo comienza sin bolas cantadas.
 
 **Limitar rachas** está activo por defecto hasta que el usuario lo cambie. Después de dos bolas seguidas de la misma letra, el sorteo elige al azar entre las bolas pendientes de las otras letras, si quedan. Esta regla modifica las probabilidades y no se aplica si solo hay una letra disponible. Al desactivarla, todas las bolas pendientes tienen la misma probabilidad. El ajuste se conserva con la partida. Las partidas anteriores mantienen el azar sin restricciones. Ningún modo repite números.
 
 **Verificar QR** abre la cámara y pausa el avance automático. La revisión muestra la cartilla con sus aciertos, resalta las posiciones del patrón y enumera los números pendientes. El centro libre cuenta como cubierto. Un centro numérico requerido debe haber salido. Para H o X con centro numérico elige **Todas (75)** porque el filtro de letras excluye N. Al ganar, la cartilla se vuelve dorada y aparece confeti si las animaciones están habilitadas. **Escanear otra** comprueba otra cartilla contra el mismo historial. **Volver al sorteo** deja el automático en pausa hasta pulsar **Reanudar**. La comprobación también está disponible tras la última bola.
 
-Al verificar un QR válido, Jorge comenta el resultado una vez por escaneo, independientemente de la voz del sorteo. Espera a que termine el canto en curso. Si faltan de una a tres bolas, dice cuántas. Si faltan más o alguna queda fuera del filtro, avisa que faltan números. El bingo se celebra con una felicitación y aplausos. Un QR inválido no tiene locución. **Escanear otra** y **Volver al sorteo** interrumpen el mensaje. Girar el teléfono no lo repite.
+Al verificar un QR válido, Jorge comenta el resultado una vez por escaneo, independientemente de la voz del sorteo. Abrir el escáner permite que continúe el canto. El resultado de una cartilla válida lo interrumpe para dar paso al anuncio. Si faltan de una a tres bolas, dice cuántas. Si faltan más o alguna queda fuera del filtro, avisa que faltan números. El bingo se celebra con una felicitación y aplausos. Un QR inválido no tiene locución. **Escanear otra** y **Volver al sorteo** interrumpen el mensaje. Girar el teléfono no lo repite.
 
 Los cinco clips de `app/mobile/android/src/main/assets/results` se reproducen sin conexión. La voz se sintetizó con Edge TTS (es-MX-JorgeNeural). Las cuatro locuciones de cartillas pendientes varían el tono, el ritmo y las pausas. Comienzan con la trompa cómica de [horn_fail_wahwah_2 de TaranP](https://freesound.org/people/TaranP/sounds/362205/), que baja de volumen mientras habla Jorge. La mezcla ganadora incluye un fragmento de [Applause, small audience de nervousneal](https://freesound.org/people/nervousneal/sounds/500977/). Ambos efectos se distribuyen con licencia [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
@@ -231,7 +241,7 @@ Remove-Item Env:FABRINGO_SIGNING_PROPERTIES
 
 El comando lee el archivo de firma en su ubicación original. Cada equipo puede apuntar `FABRINGO_SIGNING_PROPERTIES` a su archivo de propiedades o mantener un `key.properties` local en `app/mobile/android`. Los cuatro campos son `storeFile`, `storePassword`, `keyAlias` y `keyPassword`. Una ruta de almacén relativa se interpreta desde la carpeta del archivo de propiedades. El AAB se genera en `app/mobile/android/build/outputs/bundle/release/Fabringo-release.aab`. La copia histórica de 0.1.11 anterior a la reorganización quedó en `app/mobile/build/outputs/bundle/release/Fabringo-0.1.11-12.aab`. Los archivos de firma y los binarios de compilación están excluidos de Git.
 
-La pantalla de inicio muestra la versión instalada junto a **Privacidad** en vertical y horizontal. El texto de privacidad está en `app/mobile/android/src/main/assets/privacidad.txt` y describe el uso de la cámara y el guardado local de cartillas y marcas de la partida activa. La URL pública para la ficha está disponible en GitHub Pages. [Política de privacidad de Fabringo](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/)
+La pantalla de inicio muestra la versión instalada junto a **Privacidad** en vertical y horizontal. El texto de privacidad en `app/mobile/android/src/main/assets/privacidad.txt` describe cámara, almacenamiento local, Firebase y Google Cast. Su copia pública se mantiene en `Cajami/javiersoft-politicas-privacidad`, archivo `docs/fabringo/index.html`. La URL pública para la ficha está disponible en GitHub Pages. [Política de privacidad de Fabringo](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/)
 
 Para 0.1.10 se ejecutaron `assembleDebug`, `lintDebug`, `testDebugUnitTest`, `bundleRelease` y `lintRelease`. Se verificaron el manifiesto, las 300 locuciones, la firma y la coincidencia del certificado de subida con 0.1.9. Las [notas de Google Play](app/mobile/android/release-notes/0.1.10.txt) están disponibles en español latino e inglés. La subida a Play Console es manual.
 
