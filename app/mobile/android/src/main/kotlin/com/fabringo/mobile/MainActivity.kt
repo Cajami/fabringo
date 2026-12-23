@@ -32,6 +32,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,6 +52,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -269,12 +274,27 @@ private fun PlayerEndDialog(resume: () -> Unit, replay: () -> Unit, finish: () -
 }
 
 @Composable
+internal fun ModeHeader(mode: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) {
+            Icon(painterResource(R.drawable.ic_role_next), "Volver", Modifier.rotate(180f), tint = Ice)
+        }
+        Image(painterResource(R.drawable.fabringo_launcher_art), null, Modifier.size(42.dp))
+        Column(Modifier.padding(start = 6.dp)) {
+            Text("Fabringo", color = Ice, fontSize = 13.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold)
+            Text(mode, color = Gold, fontWeight = FontWeight.Black, fontSize = 20.sp, lineHeight = 24.sp)
+        }
+    }
+}
+
+@Composable
 private fun Welcome(onHost: () -> Unit, onPlayer: () -> Unit) {
     val context = LocalContext.current
     val versionName = remember(context) {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName
     }
     var showPrivacy by rememberSaveable { mutableStateOf(false) }
+    var showSupport by rememberSaveable { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val compactHeight = maxHeight < 440.dp
         val wide = hasRoomForPlayerColumns
@@ -302,14 +322,15 @@ private fun Welcome(onHost: () -> Unit, onPlayer: () -> Unit) {
                 emphasized = true,
                 onClick = onPlayer,
             )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
+                TextButton(onClick = { showSupport = true }) { Text("♡ Apoyar Fabringo", color = Gold) }
                 TextButton(onClick = { showPrivacy = true }) { Text("Privacidad", color = Ice) }
-                if (!versionName.isNullOrBlank()) {
-                    Text("Versión $versionName", color = Ice.copy(alpha = .82f), style = MaterialTheme.typography.labelMedium)
-                }
+            }
+            if (!versionName.isNullOrBlank()) {
+                Text("Versión $versionName", color = Ice.copy(alpha = .82f), style = MaterialTheme.typography.labelMedium)
             }
         }
         if (wide) {
@@ -333,6 +354,30 @@ private fun Welcome(onHost: () -> Unit, onPlayer: () -> Unit) {
                 roles()
             }
         }
+    }
+    if (showSupport) {
+        val browser = LocalUriHandler.current
+        var failed by remember { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { showSupport = false },
+            title = { Text("Apoyar Fabringo") },
+            text = {
+                Text(if (failed) "No se pudo abrir Ko-fi. Comprueba que tengas un navegador instalado."
+                    else "Si disfrutas de Fabringo, puedes apoyar su desarrollo en la página de JavierSoft en Ko-fi.\n\nEl aporte es voluntario. Todas las funciones son gratuitas.\n\nSe abrirá Ko-fi en tu navegador.",
+                    modifier = Modifier.verticalScroll(rememberScrollState()))
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    try {
+                        browser.openUri("https://ko-fi.com/javiersoft")
+                        showSupport = false
+                    } catch (_: IllegalArgumentException) {
+                        failed = true
+                    }
+                }) { Text("Abrir Ko-fi") }
+            },
+            dismissButton = { TextButton(onClick = { showSupport = false }) { Text("Cerrar") } },
+        )
     }
     if (showPrivacy) {
         val policy = remember(context) {

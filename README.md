@@ -4,11 +4,10 @@ Fabringo es una app Android de bingo de 75 bolas con cartillas de 5 × 5. El Jug
 
 ## Estado del proyecto
 
-- **Android 0.1.13 (14).** El código de la entrega está en `389c1d0` de `main`. Se generaron y verificaron el AAB y el APK firmados. Las copias locales están en `work/entregas/0.1.13-14/` y las [notas de Play](app/mobile/android/release-notes/0.1.13.txt) están en el repositorio. La variante instalada para pruebas es `com.cajami.fabringo.debug`.
-- **Google Play.** Google Play aprobó y publicó **Fabringo 0.1.13 (`versionCode 14`) en producción**. Antes de preparar otra entrega, comprobar la versión y el código más alto ya utilizados. La [política de privacidad pública](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/) ya incluye Firebase y Google Cast. Revisar que la declaración de seguridad de los datos coincida con el uso actual de ambos servicios.
-- **Pantallas.** El [visor web](https://fabringo-55657.web.app/) y el [receptor Cast](https://fabringo-55657.web.app/cast/) están desplegados en Firebase Hosting. La aplicación de Google Cast `36755870` está publicada. Se confirmó la conexión desde un dispositivo sin registrar para pruebas. Falta confirmar en ese equipo si la última mejora eliminó el cuadro negro al iniciar el giro. Consulta la [guía de TV y Cast](firebase/README.md).
-- **Jugador.** Las cartillas conservan su orden. El marcado y desmarcado se aplican a todas. La vista se desplaza a la primera ganadora cuando se completa una nueva. La edición está disponible solo sin marcas. Al terminar se vuelve a la preparación del modo elegido.
-- **Pruebas.** Pasaron 18 pruebas unitarias y cuatro pruebas de interfaz en ambas orientaciones en el teléfono. Estas últimas utilizan partidas temporales. El escaneo con cámara y la reproducción en cada modelo de TV requieren comprobación física.
+- **Google Play.** La última versión confirmada en producción es **0.1.13 (14)**. Se cancelaron los envíos de [0.1.14 (15)](app/mobile/android/release-notes/0.1.14.txt) y [0.1.15 (16)](app/mobile/android/release-notes/0.1.15.txt). **0.1.16 (17) está enviada y en revisión.** Comprobar en Play Console el resultado y el código más alto antes de preparar otra entrega.
+- **Android.** El [resumen de 0.1.16](#entrega-0116-para-google-play) reúne los cambios de las tres versiones, las pruebas y la ubicación del AAB firmado. La instalación de pruebas usa `com.cajami.fabringo.debug` y conserva la copia de Google Play.
+- **TV y Chromecast.** El [visor web](https://fabringo-55657.web.app/) y el [receptor Cast](https://fabringo-55657.web.app/cast/) están publicados. Fabri muestra la cartilla escaneada con el patrón resaltado. Después del envío a Play se subió el volumen de las voces en Hosting. Este ajuste se distribuye al recargar la página o reiniciar la transmisión. [Guía de TV, audio y Cast](firebase/README.md).
+- **Comprobaciones pendientes.** Escuchar el nuevo volumen en TV y Chromecast físicos con y sin música. Confirmar en el receptor que mostró un cuadro negro al empezar la mezcla si el problema desapareció. Revisar la declaración de seguridad de los datos de Play frente a la [política pública](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/) y los flujos de TV y apoyo voluntario.
 - **Trabajo futuro.** [iOS](app/mobile/ios/README.md) tiene una carpeta reservada. El reparto de cartillas desde el anfitrión a otros móviles y una aplicación autónoma de TV con mando siguen en fase de propuesta.
 
 ## Bases del juego
@@ -54,7 +53,7 @@ Cada partida tiene un solo dispositivo anfitrión. En el modo Chromecast, el mó
 1. Abre [Fabringo TV](https://fabringo-55657.web.app) en la TV o computadora. El QR y el código aparecen automáticamente y se renuevan cada cinco minutos hasta vincularse. Si aparece **Activar sonido**, pulsa **OK** en el mando, **Enter** en el teclado o haz clic antes de empezar. Hasta entonces el visor funciona en silencio.
 2. En Fabringo entra en **Anfitrión → Comenzar el bingo → TV** antes de empezar o durante la partida. En **Vincular pantalla**, escanea el QR de la otra pantalla o escribe su código de ocho caracteres (dos grupos de cuatro, con separación automática). No uses **Verificar QR**, que corresponde a las cartillas.
 3. Al aparecer **Pantalla vinculada**, pulsa **Cerrar**. El móvil conserva los botones y el historial. La TV muestra el tablero, el patrón y las últimas bolas. Reproduce las voces, los efectos y la música. Controla el volumen del acompañamiento desde **Ajustes**.
-4. **Verificar QR** muestra en la TV el escaneo y después una bolita con una cartilla ilustrativa. La imagen cambia al recibir cada aviso, aunque la voz siga cantando. Abrir la cámara mantiene el canto. Una cartilla válida lo interrumpe y activa la voz del resultado. Si gana, aparece una cartilla dorada con confeti. La cartilla real permanece en el móvil.
+4. **Verificar QR** conserva el canto durante el escaneo. Una cartilla válida lo interrumpe y activa la voz del resultado. Con Android 0.1.16 o posterior, Fabri presenta la cartilla verde con las marcas del sorteo. El borde dorado identifica la figura y el amarillo señala sus números pendientes. Para cartón lleno se omite el borde individual. Se muestran hasta cuatro bolitas pendientes. A partir de cinco se indica el total con «¡Seguimos jugando!». Al ganar, la cartilla pasa a dorado con confeti y conserva el patrón resaltado. Con versiones anteriores del anfitrión solo se muestran Fabri y el resultado.
 5. **Terminar** devuelve a la configuración de Anfitrión incluso al jugar sin TV. Si hay una TV vinculada, espera la siguiente partida sin pedir otro QR. Pulsa **Comenzar el bingo** para cargar el tablero vacío y **Comenzar** para sacar la primera bola. El enlace termina al salir de Anfitrión con **Volver**, al cerrar la app, al desvincular, al perder la conexión o tras 30 minutos sin actividad en la TV. La música de fondo puede seguir sonando y no reinicia el contador. El móvil no mide inactividad.
 6. Para volver al móvil, pulsa **TV → Desvincular** o **Desvincular** en la pantalla. Al detectar la pérdida del enlace, el móvil retoma el sonido. Si una locución quedó sin confirmar y la app está en primer plano, la reproduce desde el inicio. Puedes vincular otro código sin perder el historial.
 
@@ -114,7 +113,7 @@ El bingo de 90 bolas suele usar 3 filas y 9 columnas por rangos numéricos, con 
 
 ## Relación entre sorteo y tarjetas
 
-En 0.1.13 las cartillas se juegan de forma independiente. La modalidad vinculada de la tabla es una propuesta para repartir cartillas a otros móviles. El QR de TV actual sirve exclusivamente para mostrar el sorteo.
+Las cartillas se juegan de forma independiente. La modalidad vinculada de la tabla es una propuesta para repartir cartillas a otros móviles. El QR de TV actual sirve exclusivamente para mostrar el sorteo.
 
 | Modo | Flujo | Alcance de la unicidad |
 | --- | --- | --- |
@@ -172,7 +171,9 @@ En horizontal, cuando hay espacio para dos columnas, **Cartillas nuevas** y **Ca
 
 En **Jugador**, la lista vertical y el carrusel conservan el orden de creación o importación. Al marcar o desmarcar un número en cualquier cartilla, se aplica el mismo estado en todas las que lo contienen. Cambiar el patrón o completar una cartilla conserva el orden y los QR. El centro libre cuenta como cubierto y el centro con número se marca como las demás casillas.
 
-Mientras ninguna cartilla tenga marcas, toca el contador de cartillas para abrir **Agregar cartillas** o **Eliminar cartillas**. Puedes combinar cartillas generadas y escaneadas sin repetirlas hasta un máximo de diez. Al eliminar, desliza a la izquierda o a la derecha o toca la papelera. Se elimina de inmediato. **Listo** cierra este modo. La última cartilla se conserva. Al quitar todas las marcas vuelven a estar disponibles las opciones de edición.
+Mientras ninguna cartilla tenga marcas, toca el contador de cartillas para abrir **Agregar cartillas** o **Eliminar cartillas**. Puedes combinar cartillas generadas y escaneadas sin repetirlas hasta un máximo de diez. Al quitar todas las marcas vuelven a estar disponibles las opciones de edición.
+
+Para eliminar una cartilla, deslízala a la izquierda o a la derecha o toca la papelera central. El borrado es inmediato. Las demás conservan su número y color durante la edición, incluso al girar el móvil. Si quitas la 2 de tres cartillas, verás la 1 y la 3. Al pulsar **Listo** o volver atrás, se renumeran como 1 y 2. La última cartilla se conserva.
 
 Cuando una cartilla completa el patrón, la vista se desplaza a la primera ganadora sin reordenar las cartillas. El aviso dorado inferior indica el número de la cartilla o el total de ganadoras. **Ver otra** permite recorrerlas. El aviso se actualiza al quitar marcas o cambiar el patrón. El resultado se basa en las marcas del jugador y el anfitrión lo comprueba por QR.
 
@@ -205,9 +206,17 @@ $env:JAVA_HOME = 'C:/Program Files/Android/Android Studio1/jbr'
 
 El proyecto fija Gradle 9.1.0, Android Gradle Plugin 9.0.1 y Compose BOM 2025.08.00. La APK de depuración se genera en `app/mobile/android/build/outputs/apk/debug/Fabringo-debug.apk`. Se verificaron la compilación, la firma de depuración y la codificación y lectura de 200 QR generados con cartillas de prueba. La prueba automatizada usa cartillas en memoria. La lectura de un QR con la cámara se prueba por separado. [Compatibilidad de Android Gradle Plugin 9.0.1](https://developer.android.com/build/releases/agp-9-0-0-release-notes)
 
+### Identidad y apoyo voluntario en Android
+
+La pantalla de selección muestra el logo completo. La preparación de Jugador y Anfitrión muestra el símbolo y el nombre de Fabringo en ambas orientaciones. Durante la partida, el espacio se reserva para el juego. La TV mantiene su propia marca.
+
+El botón **♡ Apoyar Fabringo** aparece junto a **Privacidad** en la selección de modos. Un diálogo explica el aporte opcional. Solo **Abrir Ko-fi** abre [JavierSoft](https://ko-fi.com/javiersoft) en el navegador, sin parámetros de seguimiento ni datos de juego. **Cerrar** vuelve al inicio. La política local y la página pública describen el tratamiento de datos al salir de la aplicación.
+
+Al revisar la configuración de Ko-fi, verifica el destinatario, los datos que aparecen en el pago y en el recibo y las [condiciones de Google Play para aportes directos](https://support.google.com/googleplay/android-developer/answer/10281818?hl=es). La excepción requiere que el creador reciba el 100 % del aporte y que no se concedan beneficios digitales. No incluyas teléfonos ni QR de pago personales en el repositorio.
+
 ### Pruebas de interfaz en Android
 
-`PlayerFlowTest` usa partidas en memoria con la variante de pruebas. Comprueba el desplazamiento a las ganadoras, la recuperación del QR, la repetición, la edición de cartillas y la vuelta a la preparación de cada modo. Para repetirlo con un móvil desbloqueado, ejecuta desde `app/mobile/android` con ADB disponible y prueba en ambas orientaciones.
+`PlayerFlowTest` usa partidas en memoria con la variante de pruebas. Comprueba el desplazamiento a las ganadoras, la recuperación del QR, la repetición, la edición de cartillas, la vuelta a la preparación de cada modo, la dirección de TV y la confirmación del enlace de apoyo con un navegador simulado. Para repetirlo con un móvil desbloqueado, ejecuta desde `app/mobile/android` con ADB disponible y prueba en ambas orientaciones.
 
 ```powershell
 .\gradlew.bat assembleDebug assembleDebugAndroidTest
@@ -215,6 +224,18 @@ adb install -r build/outputs/apk/debug/Fabringo-debug.apk
 adb install -r build/outputs/apk/androidTest/debug/Fabringo-debug-androidTest.apk
 adb shell am instrument -w com.cajami.fabringo.debug.test/androidx.test.runner.AndroidJUnitRunner
 ```
+
+### Entrega 0.1.16 para Google Play
+
+El AAB enviado está fuera de Git en `work/entregas/0.1.16-17/Fabringo-0.1.16-17.aab`. Se comprobó el manifiesto de `com.cajami.fabringo` con código 17, versión 0.1.16, API mínima 24 y objetivo 36. La firma de subida coincide con la de 0.1.15. Las [notas en español e inglés](app/mobile/android/release-notes/0.1.16.txt) reúnen las novedades desde la última versión publicada.
+
+| Versión | Cambios incluidos |
+| --- | --- |
+| 0.1.14 (15) | Marca en la preparación de ambos modos. Papelera central con flechas y numeración estable durante la edición. |
+| 0.1.15 (16) | Apoyo voluntario a JavierSoft desde el inicio, aviso de privacidad y dirección abreviada para vincular la TV. |
+| 0.1.16 (17) | Verificación de la cartilla real en TV y Chromecast, patrón resaltado y Fabri en los resultados. La política explica qué se comparte con la pantalla. |
+
+Pasaron 19 pruebas unitarias y las seis pruebas de interfaz en cada orientación del teléfono. Lint de producción registró 15 advertencias y ningún error. En Chromecast físico se comprobó la cartilla con 0.1.16 y la presentación de Fabri sin cartilla con la versión anterior de Play. Esa comprobación fue anterior al ajuste de volumen del visor.
 
 ### Entrega 0.1.13 para Google Play e instalación directa
 
@@ -224,7 +245,7 @@ La firma coincide con la del APK de distribución directa 0.1.12. La instalació
 
 ### Release para Google Play
 
-La versión publicada en producción en Google Play es **Fabringo 0.1.13**, `versionCode 14`, con identificador `com.cajami.fabringo`, Android mínimo API 24 y objetivo API 36. El AAB se firma con la clave de subida configurada localmente. Play App Signing se configura por aplicación y Google usa la clave de firma configurada para distribuir los APK de Fabringo. [Firma de aplicaciones](https://developer.android.com/studio/publish/app-signing) · [Requisitos de nivel de API](https://support.google.com/googleplay/android-developer/answer/11926878)
+La última versión confirmada en producción en Google Play es **Fabringo 0.1.13**, `versionCode 14`, con identificador `com.cajami.fabringo`, Android mínimo API 24 y objetivo API 36. El AAB se firma con la clave de subida configurada localmente. Play App Signing se configura por aplicación y Google usa la clave de firma configurada para distribuir los APK de Fabringo. [Firma de aplicaciones](https://developer.android.com/studio/publish/app-signing) · [Requisitos de nivel de API](https://support.google.com/googleplay/android-developer/answer/11926878)
 
 Se verificaron las firmas del AAB y el APK con los certificados de 0.1.12, los manifiestos y la presencia de 307 archivos de audio en cada paquete. Pasaron las 18 pruebas unitarias y las cuatro pruebas de interfaz en vertical y horizontal en el móvil. Lint de producción informó 15 advertencias y ningún error. Las copias verificadas están fuera de Git en `work/entregas/0.1.13-14/Fabringo-0.1.13-14.aab` y `work/entregas/0.1.13-14/Fabringo-0.1.13-14.apk`.
 
@@ -241,7 +262,7 @@ Remove-Item Env:FABRINGO_SIGNING_PROPERTIES
 
 El comando lee el archivo de firma en su ubicación original. Cada equipo puede apuntar `FABRINGO_SIGNING_PROPERTIES` a su archivo de propiedades o mantener un `key.properties` local en `app/mobile/android`. Los cuatro campos son `storeFile`, `storePassword`, `keyAlias` y `keyPassword`. Una ruta de almacén relativa se interpreta desde la carpeta del archivo de propiedades. El AAB se genera en `app/mobile/android/build/outputs/bundle/release/Fabringo-release.aab`. La copia histórica de 0.1.11 anterior a la reorganización quedó en `app/mobile/build/outputs/bundle/release/Fabringo-0.1.11-12.aab`. Los archivos de firma y los binarios de compilación están excluidos de Git.
 
-La pantalla de inicio muestra la versión instalada junto a **Privacidad** en vertical y horizontal. El texto de privacidad en `app/mobile/android/src/main/assets/privacidad.txt` describe cámara, almacenamiento local, Firebase y Google Cast. Su copia pública se mantiene en `Cajami/javiersoft-politicas-privacidad`, archivo `docs/fabringo/index.html`. La URL pública para la ficha está disponible en GitHub Pages. [Política de privacidad de Fabringo](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/)
+La pantalla de inicio muestra la versión instalada junto a **Privacidad** en vertical y horizontal. El texto de privacidad en `app/mobile/android/src/main/assets/privacidad.txt` describe cámara, almacenamiento local, Firebase, verificación de cartillas en TV, Google Cast y el enlace a Ko-fi. Su copia pública se mantiene en `Cajami/javiersoft-politicas-privacidad`, archivo `docs/fabringo/index.html`. La URL pública para la ficha está disponible en GitHub Pages. [Política de privacidad de Fabringo](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/)
 
 Para 0.1.10 se ejecutaron `assembleDebug`, `lintDebug`, `testDebugUnitTest`, `bundleRelease` y `lintRelease`. Se verificaron el manifiesto, las 300 locuciones, la firma y la coincidencia del certificado de subida con 0.1.9. Las [notas de Google Play](app/mobile/android/release-notes/0.1.10.txt) están disponibles en español latino e inglés. La subida a Play Console es manual.
 

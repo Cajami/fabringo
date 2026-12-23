@@ -16,13 +16,17 @@ internal fun tvCode(input: String): String? = input.trim().uppercase()
     .removePrefix("FABRINGO-TV:").replace(" ", "").replace("-", "")
     .takeIf { it.matches(Regex("[A-HJ-NP-Z2-9]{8}")) }
 
-internal fun Session.Host.tvState(settings: HostSettings, event: String, revision: Long) = mapOf(
+private val reviewEvents = setOf("winner", "one", "two", "three", "more")
+
+internal fun Session.Host.tvState(settings: HostSettings, event: String, revision: Long, card: BingoCard? = null) = mutableMapOf(
     "rev" to revision, "time" to ServerValue.TIMESTAMP,
     "called" to called.joinToString("") { it.toString().padStart(2, '0') },
     "pattern" to pattern.name, "filtered" to filtered, "voice" to voice.assetDirectory,
     "music" to if (settings.musicEnabled) settings.musicVolume else 0,
     "urn" to settings.urnSound, "event" to event,
-)
+).apply {
+    if (card != null && event in reviewEvents) put("card", card.qrText)
+}
 
 // Owned by the activity's ViewModel. Firebase is initialized only on explicit pairing.
 internal class TvLink(private val app: Application, private val audioChanged: (String?) -> Unit) {
@@ -173,7 +177,7 @@ internal class TvLink(private val app: Application, private val audioChanged: (S
             .addOnFailureListener { if (id == generation) close("No se pudo iniciar la conexión. Revisa internet.") }
     }
 
-    fun send(event: String) {
+    fun send(event: String, card: BingoCard? = null) {
         val target = room ?: return
         val game = host ?: settings.newGame()
         val id = generation
@@ -183,7 +187,7 @@ internal class TvLink(private val app: Application, private val audioChanged: (S
             "check", "sync" -> callPending
             else -> false
         }
-        val result = event in listOf("winner","one","two","three","more")
+        val result = event in reviewEvents
         unconfirmedClip = when {
             event == "ball" -> game.called.lastOrNull()?.let {
                 "calls/${game.voice.assetDirectory}/${it.toString().padStart(2, '0')}.ogg"
@@ -201,7 +205,7 @@ internal class TvLink(private val app: Application, private val audioChanged: (S
             speaking -> 15000L
             else -> 8000L
         })
-        target.child("state").setValue(game.tvState(settings, event, ++revision))
+        target.child("state").setValue(game.tvState(settings, event, ++revision, card))
             .addOnFailureListener { if (id == generation) lost.run() }
     }
 

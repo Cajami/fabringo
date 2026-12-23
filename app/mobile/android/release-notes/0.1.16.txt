@@ -1,0 +1,14 @@
+<es-419>
+¡Conoce a Fabri! En TV y Chromecast muestra tu cartilla escaneada, destaca el patrón y señala qué números faltan. Si ganas, verás tu cartilla dorada y confeti.
+
+Desliza una cartilla o toca la papelera central para eliminarla. Las demás conservan su número y color hasta pulsar Listo.
+
+Ambos modos muestran el logo. Acortamos la dirección para vincular la TV y actualizamos la política de privacidad. Desde el inicio puedes apoyar a Fabringo de forma voluntaria. El juego sigue siendo gratis.
+</es-419>
+<en-US>
+Meet Fabri! On TV and Chromecast, Fabri shows your scanned card, the pattern and missing numbers. Win to see your card turn gold as confetti falls.
+
+Swipe a card or tap the trash icon in the center to remove it. The other cards keep their numbers and colors until you tap Done.
+
+Both modes show the Fabringo logo. We shortened the TV web address and updated our privacy policy. You can support Fabringo from the home screen. Contributions are optional. The game is still free.
+</en-US>

@@ -1,0 +1,10 @@
+<es-419>
+Ahora verás el logo de Fabringo al preparar una partida como Jugador o Anfitrión.
+
+Para eliminar una cartilla, toca la papelera central o desliza la cartilla hacia cualquiera de los lados. Las demás conservan su número y color hasta que termines de editar. Pulsa Listo para volver al juego con la numeración actualizada.
+</es-419>
+<en-US>
+The Fabringo logo now appears when you set up a game as a player or host.
+
+To remove a card, tap the trash icon in the center or swipe in either direction. The remaining cards keep their numbers and colors until you finish editing. Tap Done to return to the game with the cards renumbered.
+</en-US>

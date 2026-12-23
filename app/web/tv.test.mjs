@@ -6,6 +6,18 @@ import {getAuth,connectAuthEmulator,signInAnonymously,deleteUser} from 'firebase
 import {getDatabase,connectDatabaseEmulator,set,ref,onValue,remove,serverTimestamp,goOffline} from 'firebase/database'
 import {readFile} from 'node:fs/promises'
 const live=process.env.TV_SMOKE==='live'
+const card='02173248650520375169082300557011264157731429446075'
+const xCalls=['02','65','20','57','14','75','26','51']
+async function trackMusic(page){
+  await page.addInitScript(()=>{
+    const create=AudioContext.prototype.createGain
+    AudioContext.prototype.createGain=function(){
+      const node=create.call(this)
+      window.musicGain=node.gain
+      return node
+    }
+  })
+}
 const options=live?JSON.parse((await readFile('work/firebase-config.local.json','utf8')).replace(/^\uFEFF/,'')):
   {apiKey:'demo-only',projectId:'demo-fabringo',appId:'demo',databaseURL:'https://demo-fabringo.firebaseio.com'}
 const site=live?'https://fabringo-55657.web.app/':'http://127.0.0.1:5000/'
@@ -20,6 +32,7 @@ test('Cast simulado entrega una sola invitación privada y usa el tablero con au
   })
   const browser=await chromium.connect(server.wsEndpoint())
   const page=await browser.newPage()
+  await trackMusic(page)
   const cdp=await page.context().newCDPSession(page)
   await cdp.send('Emulation.setCPUThrottlingRate',{rate:4})
   const downloads=[]
@@ -150,7 +163,9 @@ test('Cast simulado entrega una sola invitación privada y usa el tablero con au
   assert.equal(await page.isVisible('#rest'),true)
   assert.deepEqual(await page.evaluate(()=>window.invites.filter(m=>m.data.type==='mixStarted').map(m=>m.data.rev)),[2,4])
   await set(ref(db,path+'/state'),{...initial,rev:5,event:'ball',called:'0508',music:12})
+  await page.waitForFunction(()=>Math.abs(window.musicGain.value-.06)<.001,null,{timeout:5000})
   await waitForAck(5)
+  await page.waitForFunction(()=>Math.abs(window.musicGain.value-.12)<.001,null,{timeout:3000})
   assert.deepEqual(await page.evaluate(()=>window.ballFrames),['5','8'])
   assert.equal(await page.evaluate(()=>document.querySelector('#player').muted),false)
   assert.equal(await page.evaluate(()=>window.invites.at(-1).data.error),0)
@@ -158,9 +173,13 @@ test('Cast simulado entrega una sola invitación privada y usa el tablero con au
   let rev=5
   const results={one:'¡Falta una bolita!',two:'¡Faltan dos bolitas!',three:'¡Faltan tres bolitas!',more:'Todavía faltan números',winner:'¡BINGO!'}
   for(const [event,title] of Object.entries(results)){
-    await set(ref(db,path+'/state'),{...initial,rev:++rev,event,called:'0508',music:12})
+    const count={one:1,two:2,three:3,more:5,winner:0}[event]
+    const data=event==='one'?{called:'0508'}:{pattern:'X',card,called:xCalls.slice(0,8-count).join('')}
+    await set(ref(db,path+'/state'),{...initial,rev:++rev,event,...data,music:12})
     await waitForAck(rev)
-    assert.equal(await page.evaluate(()=>window.resultFrames.at(-1)),title)
+    assert.equal(await page.evaluate(()=>window.resultFrames.at(-1)),count===5?'¡Faltan 5 bolitas!':title)
+    assert.equal(await page.locator('.review-card span').count(),event==='one'?0:25)
+    if(count===5)assert.equal(await page.innerText('.pending'),'¡Seguimos jugando!')
     assert.ok(downloads.includes('/cast/results/'+event+'.m4a'))
     const clip=await page.evaluate(()=>window.invites.at(-1).data)
     console.log('Resultado Cast',event,clip.durationMs,clip.waits,clip.error)
@@ -185,6 +204,7 @@ test('TV con anfitrión, canto, verificación y desvinculación',{timeout:90000}
   const browser=await chromium.launch({args:['--mute-audio','--autoplay-policy=document-user-activation-required']})
   t.after(()=>browser.close())
   const page=await browser.newPage({viewport:{width:1366,height:768}})
+  await trackMusic(page)
   page.on('pageerror',e=>console.log('Browser error',e.name))
   await page.goto(live?'https://fabringo-55657.web.app/':'http://127.0.0.1:5000/')
   await page.screenshot({path:'work/tv-start.png'})
@@ -219,8 +239,8 @@ test('TV con anfitrión, canto, verificación y desvinculación',{timeout:90000}
   let ack=0
   const un=onValue(ref(db,path+'/ack'),s=>{ack=s.val()||0},()=>{ack=0})
   t.after(un)
-  async function send(rev,event,called=initial.called){
-    await set(ref(db,path+'/state'),{...initial,rev,event,called})
+  async function send(rev,event,called=initial.called,extra={}){
+    await set(ref(db,path+'/state'),{...initial,rev,event,called,...extra})
     for(let i=0;i<140&&ack!==rev;i++)await page.waitForTimeout(100)
     assert.equal(ack,rev,event)
   }
@@ -272,19 +292,26 @@ test('TV con anfitrión, canto, verificación y desvinculación',{timeout:90000}
   assert.match(await page.innerText('#ball'),/B\s*5/)
   await set(ref(db,path+'/state'),{...initial,rev:4,event:'check',called})
   await page.waitForSelector('#notice .beam')
+  await page.waitForFunction(()=>Math.abs(window.musicGain.value-.07)<.001,null,{timeout:2500})
   assert.equal(await page.evaluate(()=>window.playbacks[0].end),undefined)
   assert.equal(ack,2)
   await page.screenshot({path:'work/tv-scan.png'})
-  const result=send(5,'two',called)
-  await page.waitForSelector('#notice .tear')
+  const result=send(5,'two',called+xCalls.slice(0,6).join(''),{card,pattern:'X'})
+  await page.waitForSelector('#notice .review-card')
   await result
+  await page.waitForFunction(()=>Math.abs(window.musicGain.value-.14)<.001,null,{timeout:3000})
   const [call,review]=await page.evaluate(()=>window.playbacks)
   assert.ok(call.end-call.start<call.duration-.1)
   assert.ok(review.start<call.start+call.duration)
+  assert.equal(await page.locator('.review-card .outline').count(),9)
+  assert.deepEqual(await page.locator('.review-card .open.target').allTextContents(),['51','26'])
+  assert.deepEqual(await page.locator('.pending b').allTextContents(),['G51','I26'])
   await page.screenshot({path:'work/tv-miss.png'})
   await send(6,'check',initial.called+'05')
-  await send(7,'winner',initial.called+'05')
-  await page.waitForSelector('#notice.win svg')
+  await send(7,'winner',called+xCalls.join(''),{card,pattern:'X'})
+  await page.waitForSelector('#notice.win .review-card')
+  assert.equal(await page.locator('.review-card .marked.target').count(),9)
+  assert.equal(await page.locator('.review-card .open.target').count(),0)
   await page.screenshot({path:'work/tv-win.png'})
   assert.match(await page.innerText('#notice'),/BINGO/)
   await send(8,'waiting','')

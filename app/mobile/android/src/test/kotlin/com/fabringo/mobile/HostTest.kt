@@ -33,6 +33,17 @@ class HostTest {
     private val free = "02203148610321324962102300506311274159721230456075"
     private val numeric = "06194354611127314768032038566909173557670524395362"
 
+    @Test fun tvSharesCardOnlyDuringReview() {
+        val host = Session.Host(Pattern.X, false)
+        for (text in listOf(free, numeric)) {
+            val card = host.checkCard(text)!!.card
+            assertEquals(text, host.tvState(HostSettings(), "more", 1, card)["card"])
+            for (event in listOf("sync", "check", "waiting", "ball")) {
+                assertFalse("card" in host.tvState(HostSettings(), event, 2, card))
+            }
+        }
+    }
+
     @Test fun reviewAudioUsesOnlyMissingPatternNumbers() {
         val host = Session.Host(Pattern.ColumnB, true)
         val numbers = listOf(2, 3, 10, 11, 12)

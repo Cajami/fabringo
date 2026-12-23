@@ -60,8 +60,8 @@ internal fun TvDialog(tv: TvLink, dismiss: () -> Unit) {
                         Text("Esperando a la pantalla…")
                     }
                     else -> {
-                        Text("Abre esta página en tu TV, PC o laptop.")
-                        Text(TvUrl, color = Gold)
+                        Text("Escribe esta dirección en el navegador de tu TV, PC o laptop.")
+                        Text(TvUrl.removePrefix("https://"), color = Gold)
                         Button(onClick = { scan = true }, modifier = Modifier.fillMaxWidth()) { Text("Escanear QR de la pantalla") }
                         OutlinedTextField(
                             value = input,

@@ -49,7 +49,14 @@ test('Vinculación privada y permisos de TV', { timeout: 30000 }, async t => {
   for (const bad of [{rev:1},{called:'76'},{event:'unknown'},{music:101},{private:true}]) {
     await deny(host.ref(key+'/state').set({...state,rev:2,...bad}))
   }
-  await allow(host.ref(key+'/state').set({...state,rev:2,event:'ball'}))
+  const card='02203148610321324962102300506311274159721230456075'
+  const review={...state,rev:2,event:'more',card}
+  for(const bad of [{event:'sync'},{card:card.slice(2)},{card:'00'+card.slice(2)},{card:'76'+card.slice(2)}]){
+    await deny(host.ref(key+'/state').set({...review,...bad}))
+  }
+  await deny(tv.ref(key+'/state').set(review))
+  await allow(host.ref(key+'/state').set(review))
+  await allow(tv.ref(key+'/state/card').once('value'))
   await allow(host.ref(key+'/state').set({...state,rev:3,event:'waiting',called:''}))
   await deny(other.ref(key+'/host').set('other'))
   await allow(host.ref(key+'/state').set({...state,rev:4,called:'',pattern:'X'}))

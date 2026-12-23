@@ -80,7 +80,8 @@ internal fun HostCheck(
         LaunchedEffect(text, foreground) {
             if (result != null && foreground && !played) {
                 played = true
-                onReviewAudio(result.reviewClip(session.pool))
+                val clip = result.reviewClip(session.pool)
+                if (tv.connected) tv.send(clip, result.card) else onReviewAudio(clip)
             }
         }
         val won = result?.won == true

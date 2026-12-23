@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -160,11 +161,10 @@ internal fun HostSetup(
 ) {
     val (pattern, filtered, interval, voice, limitStreaks) = settings
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("Volver") }
-            Text("Anfitrión", color = Gold, fontWeight = FontWeight.Black, fontSize = 20.sp,
-                modifier = Modifier.weight(1f))
-            Button(onClick = onStart, enabled = !announcing) {
+        FlowRow(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically) {
+            ModeHeader("Anfitrión", onBack)
+            Button(onClick = onStart, enabled = !announcing, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
                 Text("Comenzar el bingo", fontWeight = FontWeight.Bold)
             }
         }

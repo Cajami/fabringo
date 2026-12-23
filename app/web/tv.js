@@ -1,7 +1,7 @@
 import {initializeApp} from 'firebase/app'
 import {getAuth, signInAnonymously, connectAuthEmulator} from 'firebase/auth'
 import {getDatabase, ref, set, onValue, onDisconnect, remove, serverTimestamp, connectDatabaseEmulator} from 'firebase/database'
-import {showNotice} from './notice.js'
+import {showNotice,inPattern} from './notice.js'
 import {pellets,glassRadius,pose} from './urn.js'
 import QRCode from 'qrcode'
 
@@ -68,10 +68,7 @@ const cells=[]
 function buildBoard(s,columns){
   $('pattern').replaceChildren()
   for(let i=0;i<25;i++){
-    const x=i%5,y=Math.floor(i/5)
-    const on=s.pattern.startsWith('Column')? s.pattern.slice(-1)==='BINGO'[x]:
-      ({Full:true,Corners:x%4===0&&y%4===0,Plus:x===2||y===2,Diamond:Math.abs(x-2)+Math.abs(y-2)<=2,
-        O:x%4===0||y%4===0,H:x%4===0||y===2,X:x===y||x+y===4})[s.pattern]
+    const x=i%5,on=inPattern(s.pattern,i)
     element('pattern','i').className=on?'on':''
     if(!s.filtered||on&&i!==12) columns.add(x)
   }
@@ -116,7 +113,7 @@ function draw(s){
   $('ball').hidden=!$('urn').hidden
   $('ball').classList.toggle('reveal',s.event==='ball')
   $('status').textContent=mixing?'Mezclando…':s.event==='paused'?'En pausa':!last?'Todo listo':s.event==='check'?'Verificando cartilla…':'Última bola'
-  showNotice($('notice'),s.event)
+  showNotice($('notice'),s,called)
   return last
 }
 
@@ -157,13 +154,23 @@ function prepareAudio(){
   ctx.onstatechange=updateSound
   if(casting)ctx.resume().catch(()=>{})
 }
+let speaking=false
+function balanceMusic(){
+  if(!gain)return
+  const level=desiredVolume/100
+  // Keep the loop running and leave headroom for the voice, even at 100% music.
+  const target=speaking?Math.min(.12,level*.5):level
+  const param=gain.gain
+  if(!music)param.value=target
+  else param.setTargetAtTime(target,ctx.currentTime,speaking ? .012 : .12)
+}
 function musicLevel(level){
   desiredVolume=level
   if(!ctx){
     if(!level)return
     prepareAudio()
   }
-  gain.gain.value=level/100
+  balanceMusic()
   if(level&&!musicBuffer&&!musicLoading){
     musicLoading=true
     decode('christmas.ogg').then(track=>{
@@ -187,6 +194,7 @@ function musicLevel(level){
 }
 function stopVoice(){
   request?.abort()
+  speaking=false
   voice?.stop()
   voice=null
   pendingCall=null
@@ -300,6 +308,18 @@ function presentAnnouncement(signal){
 async function playVoice(url,state){
   const controller=new AbortController()
   request=controller
+  speaking=state.event!=='mix'
+  balanceMusic()
+  try{
+    await playClip(url,state,controller)
+  }finally{
+    if(request===controller){
+      speaking=false
+      balanceMusic()
+    }
+  }
+}
+async function playClip(url,state,controller){
   if(casting){
     if(state.event!=='mix')await presentAnnouncement(controller.signal)
     if(controller.signal.aborted)return
@@ -378,6 +398,7 @@ function end(message){
   if(gain)musicLevel(0)
   position=0
   $('game').hidden=true
+  showNotice($('notice'),{})
   $('welcome').hidden=false
   $('welcome').className=''
   document.querySelector('.ticket').hidden=true

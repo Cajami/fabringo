@@ -1,0 +1,18 @@
+<es-419>
+Para eliminar una cartilla, toca la papelera central o deslízala a la izquierda o a la derecha. Las demás conservan su número y color hasta que pulses Listo.
+
+Ahora verás el logo de Fabringo al preparar una partida como Jugador o Anfitrión.
+
+Al vincular una TV, verás una dirección más corta para escribir en el navegador.
+
+Desde el inicio puedes apoyar voluntariamente el desarrollo de Fabringo. Todas las funciones siguen siendo gratuitas.
+</es-419>
+<en-US>
+To remove a card, tap the trash icon in the center or swipe left or right. The remaining cards keep their numbers and colors until you tap Done.
+
+The Fabringo logo now appears when you set up a game as a player or host.
+
+When linking a TV, you’ll see a shorter address to type into your browser.
+
+You can now support Fabringo’s development from the home screen. Contributions are optional and all features remain free.
+</en-US>

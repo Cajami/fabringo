@@ -12,7 +12,7 @@ await rm('dist',{recursive:true,force:true})
 await mkdir('dist')
 await build({entryPoints:['tv.js'],bundle:true,minify:true,target:'es2020',outfile:'dist/tv.js',
   define:{FIREBASE_OPTIONS:JSON.stringify({apiKey,projectId,appId,databaseURL}),DEMO:JSON.stringify(demo)}})
-for(const f of ['index.html','style.css']) await copyFile(f,'dist/'+f)
+for(const f of ['index.html','style.css','fabri-miss.webp','fabri-win.webp']) await copyFile(f,'dist/'+f)
 await mkdir('dist/cast')
 const receiver=(await readFile('index.html','utf8'))
   .replace('<head>', '<head><base href="/">')

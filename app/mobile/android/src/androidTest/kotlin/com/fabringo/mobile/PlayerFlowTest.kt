@@ -4,6 +4,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -14,17 +17,23 @@ import org.junit.Test
 class PlayerFlowTest {
     @get:Rule val ui = createAndroidComposeRule<ComponentActivity>()
     private val game = mutableStateOf<Session?>(null)
+    private var destination: String? = null
+    private val browser = object : UriHandler {
+        override fun openUri(uri: String) { destination = uri }
+    }
 
     // In-memory game. The phone's saved game and preferences stay untouched.
-    private fun open(initial: Session): StateRestorationTester {
+    private fun open(initial: Session?): StateRestorationTester {
         game.value = initial
         val application = ui.activity.application
         val restoration = StateRestorationTester(ui)
         restoration.setContent {
-            MaterialTheme {
-                Fabringo(game.value, true, false, remember { TvLink(application) {} }, HostSettings(), {},
-                    { game.value = it }, { index, cell -> game.value = player().toggleNumber(index, cell) },
-                    {}, {}, {})
+            CompositionLocalProvider(LocalUriHandler provides browser) {
+                MaterialTheme {
+                    Fabringo(game.value, true, false, remember { TvLink(application) {} }, HostSettings(), {},
+                        { game.value = it }, { index, cell -> game.value = player().toggleNumber(index, cell) },
+                        {}, {}, {})
+                }
             }
         }
         return restoration
@@ -77,7 +86,7 @@ class PlayerFlowTest {
     }
 
     @Test fun addSwipeDeleteAndReturnToPlayer() {
-        open(Session.Player(generateCards(1)))
+        val restoration = open(Session.Player(generateCards(1)))
         ui.onNodeWithText("1 cartilla ▾").performClick()
         ui.onNodeWithText("Eliminar cartillas").assertIsNotEnabled()
         ui.onNodeWithText("Agregar cartillas").performClick()
@@ -85,12 +94,44 @@ class PlayerFlowTest {
         ui.onNodeWithText("Agregar 2 cartillas").performClick()
         ui.onNodeWithText("3 cartillas ▾").performClick()
         ui.onNodeWithText("Eliminar cartillas").performClick()
-        ui.onNodeWithContentDescription("Eliminar cartilla 2").performClick()
+        val list = ui.onNode(hasScrollToIndexAction())
+        list.performScrollToIndex(1)
+        ui.onNodeWithContentDescription("Eliminar cartilla 2").performScrollTo().performClick()
+        restoration.emulateSavedInstanceStateRestore()
+        list.performScrollToIndex(1)
+        ui.onNodeWithText("Cartilla 3").assertIsDisplayed()
+        ui.onNodeWithText("Cartilla 2").assertDoesNotExist()
+        ui.onNodeWithText("Listo").performClick()
+        ui.onNodeWithText("2 cartillas ▾").performClick()
+        ui.onNodeWithText("Eliminar cartillas").performClick()
+        list.performScrollToIndex(1)
         ui.onNodeWithText("Cartilla 2").performTouchInput { swipeLeft() }
+        ui.onNodeWithText("Debes conservar una cartilla.").assertIsDisplayed()
+        ui.onNodeWithText("Listo").performClick()
         ui.onNodeWithText("1 cartilla ▾").assertIsDisplayed()
         ui.onNodeWithText("Terminar").performClick()
         ui.onNodeWithText("Terminar la partida").performClick()
         ui.onNodeWithText("Cartillas nuevas").assertIsDisplayed()
+        ui.onNodeWithText("Fabringo").assertIsDisplayed()
+    }
+
+    @Test fun supportIsOptionalAndOpensOnlyAfterConfirmation() {
+        open(null)
+        val support = ui.onNodeWithText("♡ Apoyar Fabringo")
+        support.performScrollTo().performClick()
+        ui.onNodeWithText("Cerrar").performClick()
+        ui.runOnIdle { assertNull(destination) }
+        support.performClick()
+        ui.onNodeWithText("Abrir Ko-fi").performClick()
+        ui.runOnIdle { assertEquals("https://ko-fi.com/javiersoft", destination) }
+        ui.onNodeWithText("Privacidad").performScrollTo().performClick()
+        ui.onNodeWithText("Apoyo voluntario en Ko-fi", substring = true).assertExists()
+    }
+
+    @Test fun tvShowsShortAddress() {
+        open(HostSettings().newGame())
+        ui.onNodeWithText("TV").performClick()
+        ui.onNodeWithText("fabringo-55657.web.app").assertIsDisplayed()
     }
 
     @Test fun hostReturnsToSetupWithoutTV() {
@@ -98,5 +139,6 @@ class PlayerFlowTest {
         ui.onNodeWithText("Terminar").performClick()
         ui.onAllNodesWithText("Terminar").onLast().performClick()
         ui.onNodeWithText("Comenzar el bingo").assertIsDisplayed()
+        ui.onNodeWithText("Fabringo").assertIsDisplayed()
     }
 }

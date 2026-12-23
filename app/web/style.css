@@ -83,15 +83,9 @@ h1,.pair h1{font-size:7vw}p,.pair p{font-size:4vw}#start{font-size:4.5vw}
 .beam{filter:drop-shadow(0 0 6px #00bc9e);transform:translateY(110px)}
 @media(prefers-reduced-motion:no-preference){
   .beam{animation:sweep 1.25s ease-in-out infinite alternate}
-  .tear{animation:drip 2s ease-in infinite}
-  .miss svg{animation:sigh 1s ease-out}
-  .win svg{animation:cheer .75s ease-in-out infinite alternate}
   .win i{animation:rain 3.2s linear infinite}
 }
 @keyframes sweep{from{transform:translateY(0)}to{transform:translateY(215px)}}
-@keyframes drip{0%,30%{transform:translateY(0)}90%,100%{transform:translateY(40px);opacity:0}}
-@keyframes sigh{0%{transform:translateY(-6%) rotate(-6deg)}60%{transform:translateY(3%) rotate(4deg)}}
-@keyframes cheer{from{transform:translateY(1%) rotate(-5deg)}to{transform:translateY(-6%) rotate(5deg)}}
 @keyframes rain{to{transform:translate(3vw,110vh) rotate(600deg)}}
 @media(max-aspect-ratio:1/1){
   #welcome.pair{padding:2vh 3vw;gap:2vh}
@@ -101,4 +95,41 @@ h1,.pair h1{font-size:7vw}p,.pair p{font-size:4vw}#start{font-size:4.5vw}
   #qr{width:min(48vw,35vh);height:auto;margin:1vh auto}
   .ticket{font-size:min(3.6vw,2.8vh)}
   #code{font-size:min(5.7vw,4vh)}
+}
+/* One shared scale keeps the glove on the rim regardless of the result. */
+#notice.review,#notice.legacy{
+  font-size:min(1vh,.55vw);align-items:center;grid-auto-flow:column;
+  background:radial-gradient(ellipse at 63% 46%,#5020c9ee,#121658f2 58%,#05092df5)
+}
+.review-card{
+  position:relative;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr);
+  width:85em;height:87em;padding:1.1em 2em 2em;gap:.65em;
+  background:linear-gradient(#11813d,#054b30);border:.55em solid #57dc73;border-radius:5em;
+  box-shadow:inset 0 0 1em #002d0f,0 2em 4em #03082d99;
+  color:white;text-shadow:0 .3em .45em #001c194d
+}
+.review-card>*{display:grid;place-items:center;font:bold 8em/1 Arial,sans-serif}
+.review-card span{border-radius:.17em;background:#f3fff3;color:#103827;text-shadow:none}
+.review-card .marked{background:linear-gradient(135deg,#126737,#06402a);color:white;box-shadow:inset 0 0 0 .035em #b6efce}
+.review-card .outline{box-shadow:inset 0 0 0 .088em #ffdc43}
+.review-card .open.target{background:linear-gradient(#fff8b4,#ffcc26);color:#101556}
+.win .review-card{background:linear-gradient(#f59a0d,#9f5004);border-color:#fff18b;box-shadow:0 0 3em #ffb52666,inset 0 0 1em #ffe490}
+.win .review-card span{background:#fff2cd;color:#724009}
+.win .review-card .marked{background:#a45a11;color:white;box-shadow:inset 0 0 0 .035em #ffe69d}
+.win .review-card .target{background:linear-gradient(#984600,#622503);color:white;box-shadow:inset 0 0 0 .055em #ffcf42}
+.win .review-card .outline{box-shadow:inset 0 0 0 .095em #fff57d,0 0 .13em #ffdf58}
+#notice .review-card .free{color:#ffde48;text-shadow:0 .04em .06em #0a09275c}
+.verdict{position:relative;width:80em;height:90em;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.verdict img{height:58em;width:auto;align-self:flex-start;margin-left:-6em}
+.win .verdict img{margin-left:-3em}
+.legacy .verdict img{align-self:center;margin:0}
+#notice .verdict strong{font:bold 7.2em/1.2 Arial,sans-serif;letter-spacing:-.045em;text-shadow:0 .06em #a64e04,0 .12em .2em #090624}
+#notice.win .verdict strong{font-size:13em}
+.pending{display:flex;align-items:center;justify-content:center;gap:.5em;height:4.4em;font-size:4.6em;color:white}
+.pending b{display:grid;place-items:center;width:3em;height:3em;font:bold 1.17em Arial;border-radius:50%;color:#101652;
+  background:radial-gradient(circle at 36% 29%,white,#fff5d8 49%,#ffc047 90%);border:.08em solid #ffda63;
+  box-shadow:0 .24em .35em #08053788;text-shadow:none}
+@media(max-aspect-ratio:1/1){
+  #notice.review,#notice.legacy{font-size:min(.53vh,1vw);grid-auto-flow:row}
+  .verdict img,.win .verdict img{align-self:center;margin:0}
 }

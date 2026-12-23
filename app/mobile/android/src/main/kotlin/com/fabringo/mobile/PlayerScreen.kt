@@ -290,19 +290,19 @@ private fun PlayerSetupContent(
         verticalArrangement = Arrangement.spacedBy(if (wide) 10.dp else 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val title: @Composable () -> Unit = {
-            Text(if (adding) "Agregar cartillas" else "Jugador", style = if (wide || adding) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineLarge,
-                color = Gold, fontWeight = FontWeight.Black)
-        }
-        if (wide) {
+        if (adding) {
             Row(
                 Modifier.widthIn(max = 880.dp).fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextButton(onClick = onBack) { Text("Volver") }
-                title()
+                Text("Agregar cartillas", style = MaterialTheme.typography.headlineSmall, color = Gold, fontWeight = FontWeight.Black)
             }
+        } else {
+            ModeHeader("Jugador", onBack, Modifier.widthIn(max = 880.dp).fillMaxWidth())
+        }
+        if (wide) {
             Row(
                 Modifier.widthIn(max = 880.dp).fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -312,8 +312,6 @@ private fun PlayerSetupContent(
             }
         } else {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                TextButton(onClick = onBack) { Text("Volver") }
-                title()
                 newCards(Modifier)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     HorizontalDivider(Modifier.weight(1f), color = BlueEdge.copy(alpha = .48f))
@@ -406,6 +404,8 @@ private fun PlayerTicketAndControls(
 // A vertical list keeps both swipe directions free, even on a landscape phone.
 @Composable
 private fun RemoveCards(cards: List<BingoCard>, first: Int, done: () -> Unit, remove: (BingoCard) -> Unit) {
+    val originalOrder = rememberSaveable(saver = ScannedCardsSaver) { cards.map { it.qrText } }
+    val canRemove = cards.size > 1
     BackHandler { done() }
     val red = Color(0xFFB52143)
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -413,20 +413,23 @@ private fun RemoveCards(cards: List<BingoCard>, first: Int, done: () -> Unit, re
             Text("Eliminar cartillas", Modifier.weight(1f), color = Gold, fontWeight = FontWeight.Bold, fontSize = 20.sp)
             TextButton(onClick = done) { Text("Listo", color = Gold) }
         }
-        Text("Desliza a un lado o toca la papelera.", color = Ice, modifier = Modifier.padding(bottom = 8.dp))
+        Text(if (canRemove) "Desliza a un lado o toca la papelera." else "Debes conservar una cartilla.",
+            color = Ice, modifier = Modifier.padding(bottom = 8.dp))
         LazyColumn(
             modifier = Modifier.widthIn(max = 440.dp).fillMaxWidth().weight(1f),
             state = rememberLazyListState(initialFirstVisibleItemIndex = first),
             verticalArrangement = Arrangement.spacedBy(14.dp),
             contentPadding = PaddingValues(bottom = 16.dp),
         ) {
-            itemsIndexed(cards, key = { _, card -> card.qrText }) { index, card ->
+            itemsIndexed(cards, key = { _, card -> card.qrText }) { _, card ->
+                val index = originalOrder.indexOf(card.qrText)
                 val swipe = rememberSwipeToDismissBoxState(positionalThreshold = { it * .4f })
                 LaunchedEffect(swipe.currentValue) {
                     if (swipe.currentValue != SwipeToDismissBoxValue.Settled) remove(card)
                 }
                 SwipeToDismissBox(
                     state = swipe,
+                    gesturesEnabled = canRemove,
                     backgroundContent = {
                         Row(Modifier.fillMaxSize().clip(TicketShape).background(red).padding(18.dp),
                             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -435,14 +438,24 @@ private fun RemoveCards(cards: List<BingoCard>, first: Int, done: () -> Unit, re
                     },
                 ) {
                     Column(Modifier.fillMaxWidth().clip(TicketShape).background(Navy)) {
-                        Row(Modifier.fillMaxWidth().padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Cartilla ${index + 1}", Modifier.weight(1f), color = Color.White, fontWeight = FontWeight.Bold)
-                            Box(Modifier.size(48.dp).clip(TicketShape).background(red)
-                                .clickable(role = Role.Button) { remove(card) }, contentAlignment = Alignment.Center) {
-                                Icon(painterResource(R.drawable.ic_delete_card), "Eliminar cartilla ${index + 1}", tint = Color.White)
+                        Text("Cartilla ${index + 1}", Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            color = Color.White, fontWeight = FontWeight.Bold)
+                        Box(contentAlignment = Alignment.Center) {
+                            Ticket(card, index, compact = true, minCellHeight = 36.dp)
+                            if (canRemove) {
+                                Row(Modifier.clip(RoundedCornerShape(50)).background(red).padding(horizontal = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(painterResource(R.drawable.ic_role_next), null,
+                                        Modifier.size(32.dp).graphicsLayer { scaleX = -1f }, tint = Color.White)
+                                    Box(Modifier.size(64.dp).clickable(role = Role.Button) { remove(card) },
+                                        contentAlignment = Alignment.Center) {
+                                        Icon(painterResource(R.drawable.ic_delete_card), "Eliminar cartilla ${index + 1}",
+                                            Modifier.size(40.dp), tint = Color.White)
+                                    }
+                                    Icon(painterResource(R.drawable.ic_role_next), null, Modifier.size(32.dp), tint = Color.White)
+                                }
                             }
                         }
-                        Ticket(card, index, compact = true, minCellHeight = 36.dp)
                     }
                 }
             }
@@ -476,12 +489,11 @@ private fun PlayerGameContent(session: Session.Player, wide: Boolean, onEnd: () 
         })
         return
     }
-    if (removing && session.editable && total > 1) {
+    if (removing && session.editable) {
         RemoveCards(session.cards, currentCard, done = { removing = false }) { card ->
             val updated = session.removeCard(card)
             currentCard = updated.cards.indexOf(session.cards[currentCard]).takeIf { it >= 0 }
                 ?: currentCard.coerceAtMost(updated.cards.lastIndex)
-            if (updated.cards.size == 1) removing = false
             onChange(updated)
         }
         return
