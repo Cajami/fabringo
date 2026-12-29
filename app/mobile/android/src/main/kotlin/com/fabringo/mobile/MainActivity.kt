@@ -91,7 +91,7 @@ class MainActivity : FragmentActivity() {
                 ) {
                     Fabringo(active, foreground, announcer.playing || announcer.tv.speaking || announcer.tv.pending,
                         announcer.tv, settings, ::updateSettings, ::updateSession, ::markCard,
-                        announcer::stop, announcer::review, announcer::sample)
+                        announcer::stop, announcer::review, announcer::sample, storage)
                 }
             }
         }
@@ -178,6 +178,7 @@ internal fun Fabringo(
     stopSample: () -> Unit,
     onReviewAudio: (String?) -> Unit,
     onVoiceSample: (Voice) -> Unit,
+    store: SessionStore? = null,
 ) {
     var setup by rememberSaveable { mutableStateOf(Setup.Home) }
     var askToEnd by rememberSaveable { mutableStateOf(false) }
@@ -199,7 +200,7 @@ internal fun Fabringo(
             onSession, onVoiceSample, onReviewAudio, settings, onSettings, tv,
         )
         is Session.Player -> key(round) {
-            PlayerGame(session, { askToEnd = true }, onMarkCard, onSession)
+            PlayerGame(session, { askToEnd = true }, onMarkCard, onSession, store)
         }
         null -> when (setup) {
             Setup.Home -> Welcome(

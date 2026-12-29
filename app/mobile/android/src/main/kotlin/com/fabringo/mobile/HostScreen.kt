@@ -324,6 +324,7 @@ internal fun HostGame(
     var mixing by rememberSaveable { mutableStateOf(false) }
     var countdown by remember { mutableIntStateOf(0) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var scanMode by rememberSaveable { mutableStateOf<ScanMode?>(null) }
     var checking by rememberSaveable { mutableStateOf(false) }
     var tvDialog by rememberSaveable { mutableStateOf(false) }
     val activity = androidx.activity.compose.LocalActivity.current as? MainActivity
@@ -364,12 +365,25 @@ internal fun HostGame(
             paused = interval != null
         }
     }
-    if (checking) {
+    if (checking && scanMode == null) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { checking = false },
+            title = { Text("Verificar cartilla") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text("Elige cómo quieres leer la cartilla.")
+                    ScanOptions { scanMode = it }
+                }
+            },
+            confirmButton = { OutlinedButton(onClick = { checking = false }) { Text("Cancelar") } },
+        )
+    } else if (checking) {
         val close = {
+            scanMode = null
             checking = false
             if (tv.connected) tv.send("sync")
         }
-        HostCheck(session, reducedMotion, foreground, tv, onReviewAudio, close)
+        HostCheck(session, requireNotNull(scanMode), { scanMode = it }, reducedMotion, foreground, tv, onReviewAudio, close)
         return
     }
     if (tvDialog) {
@@ -456,7 +470,7 @@ internal fun HostGame(
                     if (tv.casting) tvDialog = true else activity?.let { tv.chooseCast(it) }
                 }
                 tool("Ajustes", R.drawable.ic_host_settings, .88f, !mixing) { showSettings = true }
-                tool("Verificar QR", R.drawable.ic_host_scan, 1.16f, !mixing) {
+                tool("Verificar", R.drawable.ic_host_scan, 1.16f, !mixing) {
                     paused = interval != null
                     checking = true
                 }

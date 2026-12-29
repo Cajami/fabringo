@@ -5,6 +5,33 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class HostTest {
+    @Test fun completeReadingSurvivesBriefOcrDropButNotAnotherCard() {
+        val readings = StableReadings()
+        assertNull(readings.observe("a", 24, 100))
+        assertNull(readings.observe(null, 23, 300))
+        assertEquals("a", readings.observe("a", 24, 500))
+        assertNull(readings.observe("b", 24, 600))
+        assertNull(readings.observe(null, 0, 700))
+        assertNull(readings.observe("b", 24, 800))
+        assertNull(readings.observe("b", 24, 2200))
+    }
+
+    @Test fun paperCardRoundTripsThroughPlayerQrAndHost() {
+        val text = "08263751740123324762072700596412213356730417364875"
+        val card = (reviewCardScan(text, emptyList()) as CardScan.Ready).card
+        assertEquals(0, card.numbers[FreeCell])
+        assertEquals(text, card.qrText)
+        val batch = listOf(card.qrText)
+        assertEquals(CardScan.Duplicate, reviewCardScan(text, batch))
+        assertEquals(CardScan.Invalid, reviewCardScan("1402", batch))
+        val next = generateCards(1, listOf(card)).single().qrText
+        assertTrue(reviewCardScan(next, batch) is CardScan.Ready)
+        assertEquals(CardScan.Limit, reviewCardScan(next, List(MaxCards) { text }))
+        val host = Session.Host(Pattern.Corners, false, called = listOf(8, 74, 4))
+        assertEquals(listOf(75), host.checkCard(card.qrText)!!.missing)
+        assertTrue(host.copy(called = host.called + 75).checkCard(card.qrText)!!.won)
+    }
+
     @Test fun tvCodesAndStateAreSeparateFromPlayerCards() {
         val code = "ABCD2345"
         assertEquals(code, tvCode("FABRINGO-TV:$code"))

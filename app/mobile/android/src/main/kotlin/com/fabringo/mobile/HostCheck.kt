@@ -42,6 +42,8 @@ internal fun CardCheck.reviewClip(pool: List<Int>): String = when {
 @Composable
 internal fun HostCheck(
     session: Session.Host,
+    mode: ScanMode,
+    onModeChange: (ScanMode) -> Unit,
     reducedMotion: Boolean,
     foreground: Boolean,
     tv: TvLink,
@@ -73,7 +75,7 @@ internal fun HostCheck(
         val wide = hasRoomForPlayerColumns
         val text = scanned
         if (text == null) {
-            CardCamera(0, wide, close) { scanned = decodeCardQr(it)?.qrText.orEmpty() }
+            CardCamera(0, wide, close, mode = mode, onModeChange = onModeChange) { scanned = decodeCardQr(it)?.qrText.orEmpty() }
             return@BoxWithConstraints
         }
         val result = remember(session, text) { session.checkCard(text) }

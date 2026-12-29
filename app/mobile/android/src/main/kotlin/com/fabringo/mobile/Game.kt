@@ -181,6 +181,10 @@ internal data class HostSettings(
 internal class SessionStore(context: Context) {
     private val preferences = context.getSharedPreferences("fabringo", Context.MODE_PRIVATE)
 
+    var compactCards: Boolean
+        get() = preferences.getBoolean("player_compact", false)
+        set(value) { preferences.edit { putBoolean("player_compact", value) } }
+
     fun hostSettings() = HostSettings(
         pattern = Pattern.entries.find { it.name == preferences.getString("host_pattern", null) } ?: Pattern.Full,
         filtered = preferences.getBoolean("host_filtered", false),

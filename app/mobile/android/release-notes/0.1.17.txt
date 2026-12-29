@@ -1,0 +1,14 @@
+<es-419>
+¡Juega con cartillas impresas sin QR! Usa la cámara para agregar una cartilla en Jugador o comprobar si ganó en Anfitrión.
+
+Escanea hasta 10 cartillas seguidas, alterna entre QR y papel y recibe un aviso si repites alguna. Cada cartilla física que agregues tendrá un QR para mostrar al anfitrión.
+
+En vertical, toca el contador y elige Vista compacta para ver dos cartillas por fila. Toca la lupa o separa dos dedos para ampliar una.
+</es-419>
+<en-US>
+Play with printed bingo cards, even without a QR code! Use the camera to add a card as a player or check a win as the host.
+
+Scan up to 10 cards in a row, switch between QR codes and paper cards, and get an alert if you scan a duplicate. Each paper card you add gets a QR code to show the host.
+
+In portrait mode, tap the card count and select compact view to see two cards per row. Tap the magnifier or spread two fingers to zoom in.
+</en-US>

@@ -51,6 +51,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -67,7 +71,28 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 @Composable
-internal fun CardCamera(count: Int, wide: Boolean, onBack: () -> Unit, tv: Boolean = false, onResult: (String) -> Unit) {
+internal fun PlayerScanHeader(title: String, count: Int, action: String, onFinish: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, color = Gold, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleLarge)
+            Button(onClick = onFinish) { Text(action) }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(count.toString(), color = Gold, fontWeight = FontWeight.Black, fontSize = 46.sp, lineHeight = 50.sp)
+                Text(" / $MaxCards", color = Ice, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            }
+            Text("Cartillas", color = Ice, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+@Composable
+internal fun CardCamera(count: Int, wide: Boolean, onBack: () -> Unit, tv: Boolean = false,
+    mode: ScanMode = ScanMode.QR, playerAction: String? = null, notice: String? = null, paused: Boolean = false,
+    onModeChange: ((ScanMode) -> Unit)? = null, onResult: (String) -> Unit) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     fun hasPermission() = ContextCompat.checkSelfPermission(
@@ -92,22 +117,34 @@ internal fun CardCamera(count: Int, wide: Boolean, onBack: () -> Unit, tv: Boole
         }
     }
 
-    val canScan = hasCamera && granted
+    val continuous = playerAction != null
+    val full = continuous && count >= MaxCards
+    val canScan = hasCamera && granted && !full
     val instructions: @Composable () -> Unit = {
-        TextButton(onClick = onBack) { Text("Volver") }
-        Text(if (tv) "Vincular pantalla" else "Escanear cartilla", color = Gold, fontWeight = FontWeight.Black,
-            style = if (wide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium)
-        if (count > 0) Text(addedCardsLabel(count), color = Ice)
+        val title = if (tv) "Vincular pantalla" else "Escanear cartillas"
+        if (playerAction != null) {
+            PlayerScanHeader(title, count, playerAction, onBack)
+        } else {
+            TextButton(onClick = onBack) { Text(if (tv) "Volver" else "Volver al sorteo") }
+            if (tv) Text(title, color = Gold, fontWeight = FontWeight.Black,
+                style = if (wide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium)
+        }
+        if (!full && onModeChange != null) ScanSelector(mode, !paused, onModeChange)
+        notice?.let {
+            Text(it, color = Gold, fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
         when {
+            full -> Unit
             !hasCamera -> Text("Este dispositivo no tiene una cámara disponible.", color = Ice)
             !granted -> {
-                Text("Permite usar la cámara para leer el QR.", color = Ice)
+                Text("Permite usar la cámara para escanear.", color = Ice)
                 Button(onClick = { requestPermission.launch(Manifest.permission.CAMERA) }) { Text("Permitir cámara") }
                 TextButton(onClick = {
                     context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
                 }) { Text("Abrir ajustes") }
             }
-            else -> Text(if (tv) "Apunta al QR de la otra pantalla." else "Coloca el QR de la cartilla dentro del recuadro.", color = Ice)
+            else -> Text(if (tv) "Apunta al QR de la otra pantalla." else if (mode == ScanMode.PAPER) "Centra las 5 filas de números dentro del marco y mantén el móvil quieto." else "Coloca el QR de la cartilla dentro del recuadro.", color = Ice)
         }
     }
     if (wide && canScan) {
@@ -116,28 +153,36 @@ internal fun CardCamera(count: Int, wide: Boolean, onBack: () -> Unit, tv: Boole
             Column(Modifier.weight(.75f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 instructions()
             }
-            CameraPreview(onResult, Modifier.weight(1.25f).fillMaxSize())
+            CameraPreview(mode, continuous, paused, onResult, Modifier.weight(1.25f).fillMaxSize())
         }
     } else {
         val layout = Modifier.fillMaxSize().padding(16.dp)
         Column(if (canScan) layout else layout.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             instructions()
-            if (canScan) CameraPreview(onResult, Modifier.weight(1f).fillMaxWidth())
+            if (canScan) CameraPreview(mode, continuous, paused, onResult, Modifier.weight(1f).fillMaxWidth())
         }
     }
 }
 
 @Composable
-private fun CameraPreview(onResult: (String) -> Unit, modifier: Modifier) {
+private fun CameraPreview(mode: ScanMode, continuous: Boolean, paused: Boolean, onResult: (String) -> Unit, modifier: Modifier) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val publish by rememberUpdatedState(onResult)
+    val suspended by rememberUpdatedState(paused)
+    val currentMode by rememberUpdatedState(mode)
+    var matched by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    var waitingForNext by remember { mutableStateOf(false) }
+    LaunchedEffect(mode) {
+        matched = 0
+        waitingForNext = false
+    }
     var problem by remember { mutableStateOf(false) }
     val view = remember(context) {
         PreviewView(context).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE }
     }
 
-    DisposableEffect(view, owner) {
+    DisposableEffect(view, owner, continuous) {
         val main = ContextCompat.getMainExecutor(context)
         val background = Executors.newSingleThreadExecutor()
         val finished = AtomicBoolean(false)
@@ -153,16 +198,49 @@ private fun CameraPreview(onResult: (String) -> Unit, modifier: Modifier) {
         val decoder = MultiFormatReader().apply {
             setHints(mapOf(DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE), DecodeHintType.TRY_HARDER to true))
         }
+        // Keep the same preview and camera binding while swapping readers.
+        var scanner: BingoCardScanner? = null
+        var publishedMode: ScanMode? = null
+        var lastCode: String? = null
+        var emptySince = 0L
         var disposed = false
         var lastFrame = 0L
         analysis.setAnalyzer(background) { image ->
             try {
                 val now = SystemClock.elapsedRealtime()
-                if (!finished.get() && now - lastFrame >= 120) {
+                if (!finished.get() && !suspended && now - lastFrame >= 120) {
                     lastFrame = now
-                    val text = decodeFrame(image, decoder)
-                    if (text != null && finished.compareAndSet(false, true)) {
-                        main.execute { if (!disposed) publish(text) }
+                    val frameMode = currentMode
+                    val text = if (frameMode == ScanMode.PAPER) {
+                        val reader = scanner ?: BingoCardScanner().also { scanner = it }
+                        reader.read(image)
+                    } else {
+                        scanner?.close()
+                        scanner = null
+                        decodeFrame(image, decoder)
+                    }
+                    val progress = scanner?.matched ?: 0
+                    main.execute {
+                        if (disposed || suspended || finished.get() || frameMode != currentMode) return@execute
+                        if (publishedMode != frameMode) {
+                            publishedMode = frameMode
+                            lastCode = null
+                            emptySince = 0L
+                        }
+                        if (text == null && progress == 0) {
+                            if (emptySince == 0L) emptySince = now
+                            if (now - emptySince >= 500) {
+                                lastCode = null
+                                waitingForNext = false
+                            }
+                        } else emptySince = 0L
+                        matched = progress
+                        if (text != null && text != lastCode) {
+                            lastCode = text
+                            waitingForNext = continuous
+                            if (!continuous) finished.set(true)
+                            publish(text)
+                        }
                     }
                 }
             } finally {
@@ -193,6 +271,7 @@ private fun CameraPreview(onResult: (String) -> Unit, modifier: Modifier) {
             finished.set(true)
             analysis.clearAnalyzer()
             provider?.unbind(preview, analysis)
+            background.execute { scanner?.close() }
             background.shutdown()
         }
     }
@@ -203,7 +282,18 @@ private fun CameraPreview(onResult: (String) -> Unit, modifier: Modifier) {
             Text("No se pudo abrir la cámara. Vuelve a intentarlo.", color = Ice, modifier = Modifier.padding(18.dp))
         } else {
             AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
-            Box(Modifier.size(minOf(maxWidth * .67f, maxHeight * .75f)).border(2.dp, Gold, RoundedCornerShape(14.dp)))
+            val side = if (mode == ScanMode.PAPER) minOf(maxWidth, maxHeight) * .92f else minOf(maxWidth * .67f, maxHeight * .75f)
+            Box(Modifier.size(side).border(2.dp, if (paused) Color.Green else Gold, RoundedCornerShape(14.dp)))
+            if (mode == ScanMode.PAPER && !waitingForNext) {
+                Text(when (matched) {
+                    0 -> "Buscando cartilla…"
+                    24 -> "Verificando números…"
+                    else -> "$matched de 24 números"
+                },
+                    color = Color.White, modifier = Modifier.align(Alignment.TopCenter).padding(6.dp)
+                        .background(Color.Black.copy(alpha = .78f), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 10.dp, vertical = 4.dp))
+            }
         }
     }
 }

@@ -4,17 +4,20 @@ Fabringo es una app Android de bingo de 75 bolas con cartillas de 5 × 5. El Jug
 
 ## Estado del proyecto
 
-- **Google Play.** La última versión confirmada en producción es **0.1.13 (14)**. Se cancelaron los envíos de [0.1.14 (15)](app/mobile/android/release-notes/0.1.14.txt) y [0.1.15 (16)](app/mobile/android/release-notes/0.1.15.txt). **0.1.16 (17) está enviada y en revisión.** Comprobar en Play Console el resultado y el código más alto antes de preparar otra entrega.
+- **Android 0.1.17 (18).** [AAB firmado y comprobaciones](#entrega-0117-para-google-play) listos para la subida manual. Esta versión aún no se ha enviado a Google Play.
+
+- **Google Play.** Ya está publicada [Fabringo 0.1.16 (17)](https://play.google.com/store/apps/details?id=com.cajami.fabringo). Se cancelaron los envíos de [0.1.14 (15)](app/mobile/android/release-notes/0.1.14.txt) y [0.1.15 (16)](app/mobile/android/release-notes/0.1.15.txt). La siguiente entrega se prepara con el código 18.
 - **Android.** El [resumen de 0.1.16](#entrega-0116-para-google-play) reúne los cambios de las tres versiones, las pruebas y la ubicación del AAB firmado. La instalación de pruebas usa `com.cajami.fabringo.debug` y conserva la copia de Google Play.
 - **TV y Chromecast.** El [visor web](https://fabringo-55657.web.app/) y el [receptor Cast](https://fabringo-55657.web.app/cast/) están publicados. Fabri muestra la cartilla escaneada con el patrón resaltado. Después del envío a Play se subió el volumen de las voces en Hosting. Este ajuste se distribuye al recargar la página o reiniciar la transmisión. [Guía de TV, audio y Cast](firebase/README.md).
-- **Comprobaciones pendientes.** Escuchar el nuevo volumen en TV y Chromecast físicos con y sin música. Confirmar en el receptor que mostró un cuadro negro al empezar la mezcla si el problema desapareció. Revisar la declaración de seguridad de los datos de Play frente a la [política pública](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/) y los flujos de TV y apoyo voluntario.
+- **Pruebas en equipos reales.** El autor confirmó que la TV y Chromecast funcionan bien. En sus pruebas, Cast integrado en la TV funcionó mejor que sus Chromecast externos antiguos. Queda por verificar la mezcla con y sin música y si reaparece el cuadro negro al iniciar el giro en el receptor afectado.
+- **Privacidad.** Queda por cotejar la declaración de seguridad de los datos de Play con la [política pública](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/) y los flujos de TV y apoyo voluntario.
 - **Trabajo futuro.** [iOS](app/mobile/ios/README.md) tiene una carpeta reservada. El reparto de cartillas desde el anfitrión a otros móviles y una aplicación autónoma de TV con mando siguen en fase de propuesta.
 
 ## Bases del juego
 
 - **Sorteo.** Presenta los números uno por uno, con avance manual o automático. El Anfitrión elige el patrón ganador antes de iniciar y este queda fijo hasta el final.
 - **Cartillas de Jugador.** Se pueden generar o escanear hasta diez por partida. En las generadas, el centro libre ya está cubierto y abre el QR. En las importadas con número en el centro, esa casilla se marca como las demás y el QR se abre desde el pie.
-- **Pantalla de TV.** El móvil dirige la partida. La pantalla vinculada muestra el tablero y reproduce los sonidos. El anfitrión comprueba los QR en el móvil.
+- **Pantalla de TV.** El móvil dirige la partida. La pantalla vinculada muestra el tablero y reproduce los sonidos. El anfitrión comprueba las cartillas en el móvil.
 
 ### Patrones y ritmo del sorteo
 
@@ -51,15 +54,15 @@ Cada partida tiene un solo dispositivo anfitrión. En el modo Chromecast, el mó
 ### Vincular una pantalla por internet
 
 1. Abre [Fabringo TV](https://fabringo-55657.web.app) en la TV o computadora. El QR y el código aparecen automáticamente y se renuevan cada cinco minutos hasta vincularse. Si aparece **Activar sonido**, pulsa **OK** en el mando, **Enter** en el teclado o haz clic antes de empezar. Hasta entonces el visor funciona en silencio.
-2. En Fabringo entra en **Anfitrión → Comenzar el bingo → TV** antes de empezar o durante la partida. En **Vincular pantalla**, escanea el QR de la otra pantalla o escribe su código de ocho caracteres (dos grupos de cuatro, con separación automática). No uses **Verificar QR**, que corresponde a las cartillas.
+2. En Fabringo entra en **Anfitrión → Comenzar el bingo → TV** antes de empezar o durante la partida. En **Vincular pantalla**, escanea el QR de la otra pantalla o escribe su código de ocho caracteres (dos grupos de cuatro, con separación automática). No uses **Verificar**, que corresponde a las cartillas.
 3. Al aparecer **Pantalla vinculada**, pulsa **Cerrar**. El móvil conserva los botones y el historial. La TV muestra el tablero, el patrón y las últimas bolas. Reproduce las voces, los efectos y la música. Controla el volumen del acompañamiento desde **Ajustes**.
-4. **Verificar QR** conserva el canto durante el escaneo. Una cartilla válida lo interrumpe y activa la voz del resultado. Con Android 0.1.16 o posterior, Fabri presenta la cartilla verde con las marcas del sorteo. El borde dorado identifica la figura y el amarillo señala sus números pendientes. Para cartón lleno se omite el borde individual. Se muestran hasta cuatro bolitas pendientes. A partir de cinco se indica el total con «¡Seguimos jugando!». Al ganar, la cartilla pasa a dorado con confeti y conserva el patrón resaltado. Con versiones anteriores del anfitrión solo se muestran Fabri y el resultado.
+4. **Verificar** conserva el canto durante el escaneo. Una cartilla válida lo interrumpe y activa la voz del resultado. Con Android 0.1.16 o posterior, Fabri presenta la cartilla verde con las marcas del sorteo. El borde dorado identifica la figura y el amarillo señala sus números pendientes. Para cartón lleno se omite el borde individual. Se muestran hasta cuatro bolitas pendientes. A partir de cinco se indica el total con «¡Seguimos jugando!». Al ganar, la cartilla pasa a dorado con confeti y conserva el patrón resaltado. Con versiones anteriores del anfitrión solo se muestran Fabri y el resultado.
 5. **Terminar** devuelve a la configuración de Anfitrión incluso al jugar sin TV. Si hay una TV vinculada, espera la siguiente partida sin pedir otro QR. Pulsa **Comenzar el bingo** para cargar el tablero vacío y **Comenzar** para sacar la primera bola. El enlace termina al salir de Anfitrión con **Volver**, al cerrar la app, al desvincular, al perder la conexión o tras 30 minutos sin actividad en la TV. La música de fondo puede seguir sonando y no reinicia el contador. El móvil no mide inactividad.
 6. Para volver al móvil, pulsa **TV → Desvincular** o **Desvincular** en la pantalla. Al detectar la pérdida del enlace, el móvil retoma el sonido. Si una locución quedó sin confirmar y la app está en primer plano, la reproduce desde el inicio. Puedes vincular otro código sin perder el historial.
 
 La pantalla web usa Firebase Hosting, Authentication anónimo y Realtime Database. El enlace por QR puede funcionar en redes distintas.
 
-La barra de Anfitrión identifica **TV**, **Chromecast**, **Ajustes** y **Verificar QR** con iconos y texto. La pantalla vinculada aparece en dorado.
+La barra de Anfitrión identifica **TV**, **Chromecast**, **Ajustes** y **Verificar** con iconos y texto. La pantalla vinculada aparece en dorado.
 
 ### Chromecast
 
@@ -85,18 +88,22 @@ Si `standard` es positivo y `fabringo` es cero, el SDK detectó dispositivos que
 
 El Jugador anuncia «¡Bingo!» en persona. Ante un reclamo, el Anfitrión puede pausar el ritmo automático y validar sucesivamente las cartillas contra el mismo historial. Si dos cartillas resultan ganadoras, se reparte el premio. La partida termina cuando el Anfitrión pulsa **Terminar** y confirma la acción. El seguimiento continuo de cartillas y el botón del Jugador para anunciar bingo quedan fuera de esta fase.
 
-- **Sorteo desde el móvil.** Cuando un jugador canta bingo, el anfitrión escanea el QR y Fabringo dibuja la misma cartilla, con los números en sus posiciones originales. La pantalla de verificación marca automáticamente las casillas cuyos números ya salieron y muestra si se cumple el patrón ganador fijado al iniciar. La comprobación usa solo el historial del anfitrión. El QR identifica la disposición, sin acreditar quién recibió la cartilla.
+- **Sorteo desde el móvil.** Cuando un jugador canta bingo, el anfitrión escanea el QR o los números impresos y Fabringo dibuja la misma cartilla, con los números en sus posiciones originales. La pantalla de verificación marca automáticamente las casillas cuyos números ya salieron y muestra si se cumple el patrón ganador fijado al iniciar. La comprobación usa solo el historial del anfitrión. El QR identifica la disposición, sin acreditar quién recibió la cartilla.
 - **Propuesta futura para una app autónoma de TV.** El anfitrión verifica los números uno por uno en la tarjeta del jugador, con el historial del sorteo en la TV y el patrón ganador como referencia. Esta modalidad se valida manualmente.
 
 ### Formato del QR para 75 bolas
 
 Fabringo codifica cada cartilla de 5 × 5 recorriendo sus filas de arriba abajo y sus columnas de izquierda a derecha. Cada posición ocupa dos dígitos ASCII, incluidos los ceros iniciales. El QR contiene únicamente el texto de 50 dígitos. El lector reconstruye las 25 posiciones mediante los pares consecutivos.
 
-El Jugador puede importar este QR con la cámara y sin conexión. La app dibuja la cartilla para confirmar su contenido antes de agregarla y rechaza QR inválidos o disposiciones repetidas. Si el QR trae un número válido en el centro, la app lo conserva y el botón **Ver QR** queda debajo de la cartilla. Las cartillas generadas en Fabringo mantienen el centro libre. El lector de verificación del Anfitrión usa este mismo formato.
+El Jugador puede importar este QR con la cámara y sin conexión. La app rechaza QR inválidos o disposiciones repetidas. Si el QR trae un número válido en el centro, la app lo conserva y el botón **Ver QR** queda debajo de la cartilla. Las cartillas generadas en Fabringo mantienen el centro libre. El lector de verificación del Anfitrión usa este mismo formato.
 
-La cámara muestra el total de cartillas solo después de la primera confirmación. La revisión tiene un título de alto contraste y una barra inferior con **Agregar cartilla** como acción principal y **Descartar y escanear otra** como acción secundaria centrada. Una cartilla aparece en el contador al confirmarla.
+En 0.1.17, tanto Jugador como Anfitrión permiten alternar entre **Código QR** y **Cartilla física** desde la cámara. La opción activa aparece en dorado. El cambio conserva el lote del Jugador y el historial del Anfitrión. **Escanear otra** abre el último lector usado. La vinculación de TV mantiene su lector exclusivo de QR.
 
-Las columnas conservan los rangos B 1–15, I 16–30, N 31–45, G 46–60 y O 61–75. Se validan la matriz de 5 × 5, los valores enteros, los rangos y los números repetidos. El par 13, caracteres 25 y 26 contando desde uno, representa el centro. Fabringo usará un centro libre, codificado como `00` si se adopta este formato. El centro numérico forma parte de los ejemplos del formato recibido. [Reglas de bingo de 75 bolas](https://www.swisslos.ch/en/bingo/informations/instructions-for-playing/instructions-for-playing-and-types.html)
+Jugador agrega automáticamente cada lectura válida, muestra el contador y avisa si la cartilla ya existe. Tanto con **Código QR** como con **Cartilla física**, «¡Cartilla leída!» muestra la cartilla aceptada en el centro. Mientras se encoge se pausa la lectura. Cuando desaparece, presenta la siguiente. Si vuelves a leer una cartilla, se oscurece la cartilla y aparece una X roja con «CARTILLA REPETIDA» en dos líneas. El aviso muestra su número original y se desvanece sin incrementar el contador de la derecha. El botón muestra **Cancelar escaneo** antes de la primera incorporación y luego **Empezar a jugar** o **Agregar a la partida**. Volver también incorpora el lote. Las animaciones de lectura son exclusivas de Jugador. Anfitrión valida directamente y muestra el resultado en la pantalla vinculada. Se admiten hasta diez cartillas, contando las anteriores. Antes de marcar números puedes eliminar cartillas desde el menú del contador.
+
+**Cartilla física** lee directamente los números impresos. Centra las cinco filas en el marco y mantén el teléfono quieto. CameraX entrega imágenes a BingoCardScanner, que busca una cuadrícula de casillas claras separadas sobre fondo de color, corrige la perspectiva y lee los números con el modelo latino local de ML Kit 16.0.1. Se requieren dos lecturas completas iguales en un máximo de 1,2 segundos. Una pérdida breve de hasta cuatro números entre ellas conserva la primera lectura. El centro se ignora incluso si contiene un número de control. Comprueba los valores antes de jugar. En Jugador toca el QR central para ampliarlo. En Anfitrión elige **Verificar → Cartilla física** para comprobar el papel contra el historial, o **Código QR** para leer la pantalla del Jugador.
+
+Las columnas conservan los rangos B 1–15, I 16–30, N 31–45, G 46–60 y O 61–75. Se validan la matriz de 5 × 5, los valores enteros, los rangos y los números repetidos. El par 13, caracteres 25 y 26 contando desde uno, representa el centro. Fabringo codifica el centro libre como `00`. El centro numérico forma parte de los ejemplos del formato recibido. [Reglas de bingo de 75 bolas](https://www.swisslos.ch/en/bingo/informations/instructions-for-playing/instructions-for-playing-and-types.html)
 
 | Caso de referencia | Texto del QR |
 | --- | --- |
@@ -165,11 +172,13 @@ Diagnóstico del 22 de noviembre de 2026.
 
 El proyecto Android de Kotlin y Jetpack Compose se compila desde `app/mobile/android`. [iOS](app/mobile/ios/README.md) se reserva para después de la integración de TV y Chromecast. La pantalla web de TV se desarrolla en `app/web`. Una app independiente con mando para Android TV sería una etapa distinta.
 
-En **Jugador** puedes generar o importar cartillas. En **Cartillas nuevas**, se elige la cantidad de una a diez con los botones − y + y se pulsa **Generar cartillas**. En **Cartillas con QR**, se pulsa **Escanear QR**, se revisa cada cartilla y se pulsa **Agregar cartilla** para sumarla al contador. El jugador puede escanear otra o elegir **Empezar a jugar** con las confirmadas. Todas se marcan manualmente y tienen una vista de QR ampliado. La partida se guarda en el dispositivo y se elimina al terminar.
+En **Jugador** puedes generar o importar cartillas. En **Cartillas nuevas**, se elige la cantidad de una a diez con los botones − y + y se pulsa **Generar cartillas**. En **Escanear cartillas** elige **Código QR** o **Cartilla física** y pulsa **Empezar a jugar** al terminar el lote. Todas se marcan manualmente y tienen una vista de QR ampliado. La partida se guarda en el dispositivo y se elimina al terminar.
 
-En horizontal, cuando hay espacio para dos columnas, **Cartillas nuevas** y **Cartillas con QR** aparecen lado a lado con la misma altura. Durante la partida, arriba se muestran el total de cartillas y **Terminar**. Debajo, las cartillas se recorren deslizando a los lados y cada una muestra su número original en el pie, por ejemplo **Cartilla 2 de 3**. El QR se abre desde el centro libre o desde el pie si el centro contiene un número. Al girar se mantienen las marcas y la referencia a la cartilla consultada. El escáner deja la cámara junto a las instrucciones y la revisión muestra la cartilla junto a las acciones de confirmación.
+En horizontal, cuando hay espacio para dos columnas, **Cartillas nuevas** y **Escanear cartillas** aparecen lado a lado con la misma altura. Durante la partida, arriba se muestran el total de cartillas y **Terminar**. Debajo, las cartillas se recorren deslizando a los lados y cada una muestra su número original en el pie, por ejemplo **Cartilla 2 de 3**. El QR se abre desde el centro libre o desde el pie si el centro contiene un número. Al girar se mantienen las marcas y la referencia a la cartilla consultada. El escáner deja la cámara junto a las instrucciones y el contador.
 
-En **Jugador**, la lista vertical y el carrusel conservan el orden de creación o importación. Al marcar o desmarcar un número en cualquier cartilla, se aplica el mismo estado en todas las que lo contienen. Cambiar el patrón o completar una cartilla conserva el orden y los QR. El centro libre cuenta como cubierto y el centro con número se marca como las demás casillas.
+En vertical, con dos o más cartillas, abre el menú del contador y elige **Vista compacta** para ver dos por fila. Elige **Vista de lista** para volver. La app recuerda la preferencia. Toca los números para marcarlos o separa dos dedos sobre una cartilla para ampliarla. También puedes tocar BINGO o la lupa del pie. Cierra con dos dedos, con **Cerrar** o con Atrás. El QR se puede abrir desde ambas vistas. En horizontal se mantiene el carrusel.
+
+En **Jugador**, la lista, la cuadrícula y el carrusel conservan el orden de creación o importación. Al marcar o desmarcar un número en cualquier cartilla, se aplica el mismo estado en todas las que lo contienen. Cambiar el patrón o completar una cartilla conserva el orden y los QR. El centro libre cuenta como cubierto y el centro con número se marca como las demás casillas.
 
 Mientras ninguna cartilla tenga marcas, toca el contador de cartillas para abrir **Agregar cartillas** o **Eliminar cartillas**. Puedes combinar cartillas generadas y escaneadas sin repetirlas hasta un máximo de diez. Al quitar todas las marcas vuelven a estar disponibles las opciones de edición.
 
@@ -187,7 +196,7 @@ En cartón lleno, el pie de cada cartilla muestra el número de casillas pendien
 
 **Limitar rachas** está activo por defecto hasta que el usuario lo cambie. Después de dos bolas seguidas de la misma letra, el sorteo elige al azar entre las bolas pendientes de las otras letras, si quedan. Esta regla modifica las probabilidades y no se aplica si solo hay una letra disponible. Al desactivarla, todas las bolas pendientes tienen la misma probabilidad. El ajuste se conserva con la partida. Las partidas anteriores mantienen el azar sin restricciones. Ningún modo repite números.
 
-**Verificar QR** abre la cámara y pausa el avance automático. La revisión muestra la cartilla con sus aciertos, resalta las posiciones del patrón y enumera los números pendientes. El centro libre cuenta como cubierto. Un centro numérico requerido debe haber salido. Para H o X con centro numérico elige **Todas (75)** porque el filtro de letras excluye N. Al ganar, la cartilla se vuelve dorada y aparece confeti si las animaciones están habilitadas. **Escanear otra** comprueba otra cartilla contra el mismo historial. **Volver al sorteo** deja el automático en pausa hasta pulsar **Reanudar**. La comprobación también está disponible tras la última bola.
+**Verificar** permite elegir entre código QR y cartilla física y pausa el avance automático. La revisión muestra la cartilla con sus aciertos, resalta las posiciones del patrón y enumera los números pendientes. El centro libre cuenta como cubierto. Un centro numérico requerido debe haber salido. Para H o X con centro numérico elige **Todas (75)** porque el filtro de letras excluye N. Al ganar, la cartilla se vuelve dorada y aparece confeti si las animaciones están habilitadas. **Escanear otra** comprueba otra cartilla contra el mismo historial. **Volver al sorteo** deja el automático en pausa hasta pulsar **Reanudar**. La comprobación también está disponible tras la última bola.
 
 Al verificar un QR válido, Jorge comenta el resultado una vez por escaneo, independientemente de la voz del sorteo. Abrir el escáner permite que continúe el canto. El resultado de una cartilla válida lo interrumpe para dar paso al anuncio. Si faltan de una a tres bolas, dice cuántas. Si faltan más o alguna queda fuera del filtro, avisa que faltan números. El bingo se celebra con una felicitación y aplausos. Un QR inválido no tiene locución. **Escanear otra** y **Volver al sorteo** interrumpen el mensaje. Girar el teléfono no lo repite.
 
@@ -225,9 +234,24 @@ adb install -r build/outputs/apk/androidTest/debug/Fabringo-debug-androidTest.ap
 adb shell am instrument -w com.cajami.fabringo.debug.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
+### Entrega 0.1.17 para Google Play
+
+El archivo de subida es `work/entregas/0.1.17-18/Fabringo-0.1.17-18.aab`, fuera de Git. Las [notas de la versión](app/mobile/android/release-notes/0.1.17.txt) incluyen español latino e inglés. Se comprobó el manifiesto de `com.cajami.fabringo` con código 18, versión 0.1.17, mínimo 24 y objetivo 36. La firma se verificó con jarsigner y el certificado coincide con el AAB 0.1.16.
+
+- **Jugador.** Escaneo continuo de cartillas físicas y QR, aviso de duplicados, QR ampliable para las cartillas de papel y vista compacta con zoom.
+- **Anfitrión.** El botón **Verificar** comprueba cartillas de papel y QR contra el mismo historial. Se puede cambiar de lector sin salir de la cámara.
+- **Pruebas.** Pasaron 21 pruebas unitarias y las pruebas de interfaz de la copia instalada en el móvil, 14 en vertical y 12 en horizontal. Las dos de la cuadrícula son exclusivas de vertical. Lint de producción informó 15 advertencias y ningún error. La imagen de referencia se reconoció en cuatro orientaciones. Pasaron las tres pruebas de reglas y salas de Firebase y las dos de TV web y Cast simulado con emuladores locales.
+- **Antes de publicar.** Confirma en Play Console que el código 18 está disponible. Revisa la política pública y la declaración de seguridad de datos para ML Kit. Queda comprobar el cambio entre QR y papel durante una partida con TV física y ampliar las pruebas a otros diseños impresos.
+
+### APK anterior de pruebas de 0.1.17
+
+El APK anterior a la vista compacta está fuera de Git en `work/entregas/0.1.17-18/Fabringo-0.1.17-18.apk`. Se verificaron el paquete `com.cajami.fabringo`, el código 18, la firma v2 y el mismo certificado que el APK directo de 0.1.13. Si la firma de la tienda es distinta, desinstalar la copia de Play elimina la partida y los ajustes locales. Esta entrega no se ha publicado en Google Play.
+
+En la variante de pruebas pasaron 12 pruebas de interfaz en cada orientación del móvil, incluido el cambio de lector en ambos modos. Lint de producción informó 15 advertencias y ningún error. Falta comprobar un lote mixto con papel y QR reales y la verificación en TV durante el cambio de lector.
+
 ### Entrega 0.1.16 para Google Play
 
-El AAB enviado está fuera de Git en `work/entregas/0.1.16-17/Fabringo-0.1.16-17.aab`. Se comprobó el manifiesto de `com.cajami.fabringo` con código 17, versión 0.1.16, API mínima 24 y objetivo 36. La firma de subida coincide con la de 0.1.15. Las [notas en español e inglés](app/mobile/android/release-notes/0.1.16.txt) reúnen las novedades desde la última versión publicada.
+El AAB enviado está fuera de Git en `work/entregas/0.1.16-17/Fabringo-0.1.16-17.aab`. Se comprobó el manifiesto de `com.cajami.fabringo` con código 17, versión 0.1.16, API mínima 24 y objetivo 36. La firma de subida coincide con la de 0.1.15. Las [notas en español e inglés](app/mobile/android/release-notes/0.1.16.txt) reúnen las novedades desde 0.1.13.
 
 | Versión | Cambios incluidos |
 | --- | --- |
@@ -235,7 +259,7 @@ El AAB enviado está fuera de Git en `work/entregas/0.1.16-17/Fabringo-0.1.16-17
 | 0.1.15 (16) | Apoyo voluntario a JavierSoft desde el inicio, aviso de privacidad y dirección abreviada para vincular la TV. |
 | 0.1.16 (17) | Verificación de la cartilla real en TV y Chromecast, patrón resaltado y Fabri en los resultados. La política explica qué se comparte con la pantalla. |
 
-Pasaron 19 pruebas unitarias y las seis pruebas de interfaz en cada orientación del teléfono. Lint de producción registró 15 advertencias y ningún error. En Chromecast físico se comprobó la cartilla con 0.1.16 y la presentación de Fabri sin cartilla con la versión anterior de Play. Esa comprobación fue anterior al ajuste de volumen del visor.
+Pasaron 19 pruebas unitarias y las seis pruebas de interfaz en cada orientación del teléfono. Lint de producción registró 15 advertencias y ningún error. En Chromecast físico se comprobó la cartilla con 0.1.16 y la presentación de Fabri sin cartilla con la versión anterior de Play. En pruebas posteriores, el autor confirmó que TV y Cast funcionan bien. En su equipo observó mejor rendimiento con Chromecast integrado que con sus dispositivos externos antiguos.
 
 ### Entrega 0.1.13 para Google Play e instalación directa
 
@@ -245,7 +269,7 @@ La firma coincide con la del APK de distribución directa 0.1.12. La instalació
 
 ### Release para Google Play
 
-La última versión confirmada en producción en Google Play es **Fabringo 0.1.13**, `versionCode 14`, con identificador `com.cajami.fabringo`, Android mínimo API 24 y objetivo API 36. El AAB se firma con la clave de subida configurada localmente. Play App Signing se configura por aplicación y Google usa la clave de firma configurada para distribuir los APK de Fabringo. [Firma de aplicaciones](https://developer.android.com/studio/publish/app-signing) · [Requisitos de nivel de API](https://support.google.com/googleplay/android-developer/answer/11926878)
+Se publicó en Google Play **Fabringo 0.1.13**, `versionCode 14`, con identificador `com.cajami.fabringo`, Android mínimo API 24 y objetivo API 36. El AAB se firma con la clave de subida configurada localmente. Play App Signing se configura por aplicación y Google usa la clave de firma configurada para distribuir los APK de Fabringo. [Firma de aplicaciones](https://developer.android.com/studio/publish/app-signing) · [Requisitos de nivel de API](https://support.google.com/googleplay/android-developer/answer/11926878)
 
 Se verificaron las firmas del AAB y el APK con los certificados de 0.1.12, los manifiestos y la presencia de 307 archivos de audio en cada paquete. Pasaron las 18 pruebas unitarias y las cuatro pruebas de interfaz en vertical y horizontal en el móvil. Lint de producción informó 15 advertencias y ningún error. Las copias verificadas están fuera de Git en `work/entregas/0.1.13-14/Fabringo-0.1.13-14.aab` y `work/entregas/0.1.13-14/Fabringo-0.1.13-14.apk`.
 
@@ -256,7 +280,7 @@ Desde `app/mobile/android`, en PowerShell:
 ```powershell
 $env:JAVA_HOME = 'C:/Program Files/Android/Android Studio1/jbr'
 $env:FABRINGO_SIGNING_PROPERTIES = 'C:/ruta/local/de/firma/key.properties'
-.\gradlew.bat --no-configuration-cache bundleRelease assembleRelease lintRelease testDebugUnitTest
+.\gradlew.bat --no-configuration-cache bundleRelease lintRelease testDebugUnitTest
 Remove-Item Env:FABRINGO_SIGNING_PROPERTIES
 ```
 
@@ -297,7 +321,7 @@ La dirección visual sigue la referencia compartida, con un escenario azul profu
 Las cartillas del Jugador alternan **coral**, **verde jade** y **ámbar**. El encabezado y el pie comparten el color de la cartilla durante el juego. La diferencia entre casillas claras y casillas de color facilita encontrar los números que faltan.
 
 - **Anfitrión.** La pantalla usa un degradado azul. La bola actual es la pieza más grande y muestra tanto la letra como el número en tamaño destacado, por ejemplo **N 39**, con un destello al salir. En la cabecera se muestra el progreso sobre el total elegido, por ejemplo **4 de 15**. En horizontal, el tablero de 75 números ocupa cinco filas con la bola principal al costado. En vertical son cinco columnas debajo del ánfora y la bola. Los encabezados **B I N G O** están separados de los rangos. Los números pendientes se muestran a plena intensidad y los cantados se atenúan con opacidad. En el tablero, la última bola también se atenúa y lleva un contorno discreto. Las letras fuera del filtro se identifican como tales. La miniatura del patrón y el contador de tiempo quedan en segundo plano. **Bola siguiente** o **Pausar / Reanudar** quedan a mano según el ritmo. **Terminar** queda apartado de esos controles para facilitar el uso durante el sorteo.
-- **Jugador.** En vertical, las cartillas completas de 5 × 5 aparecen una debajo de otra y se recorren con desplazamiento vertical. El encabezado muestra el total, el selector **Patrón** y **Terminar**. Cada cartilla lleva su número original en una franja inferior integrada, por ejemplo **Cartilla 2 de 3**. Los encabezados **B I N G O** tienen una separación visual de la cuadrícula. Al tocar un número en cualquier cartilla, se marca o desmarca en todas las que lo contienen, incluso en otra fila o fuera del patrón. El estado final depende de la casilla que se tocó y se guarda automáticamente. La salida de una bola en el Anfitrión deja intactas las marcas y el aspecto de las cartillas del Jugador. En el centro libre se muestra un QR pequeño que se amplía al tocarlo.
+- **Jugador.** En vertical, las cartillas completas de 5 × 5 se muestran en una o dos columnas y se recorren con desplazamiento vertical. El encabezado muestra el total, el selector **Patrón** y **Terminar**. Cada cartilla lleva su número original en una franja inferior integrada, por ejemplo **Cartilla 2 de 3**. Los encabezados **B I N G O** tienen una separación visual de la cuadrícula. Al tocar un número en cualquier cartilla, se marca o desmarca en todas las que lo contienen, incluso en otra fila o fuera del patrón. El estado final depende de la casilla que se tocó y se guarda automáticamente. La salida de una bola en el Anfitrión deja intactas las marcas y el aspecto de las cartillas del Jugador. En el centro libre se muestra un QR pequeño que se amplía al tocarlo.
 
 Al sacar una bola, el ánfora se sacude y se oye el choque de las bolas durante la mezcla, tanto en avance manual como automático. El efecto de sonido local (`app/mobile/android/src/main/res/raw/urn_mix.wav`) dura 1,35 segundos a velocidad normal y se interrumpe si se pausa la mezcla o se sale de la pantalla. Al terminar la mezcla, el sonido se detiene antes del canto. La bola dorada sale del ánfora en un arco y revela la letra y el número con destellos y un reflejo. El tablero se actualiza con el resultado y la voz anuncia la bola. Con las animaciones desactivadas, el resultado aparece directamente sin sonido de mezcla. Recuperar una partida tampoco repite la animación ni el efecto.
 

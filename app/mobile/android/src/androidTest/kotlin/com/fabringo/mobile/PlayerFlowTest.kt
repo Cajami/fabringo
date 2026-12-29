@@ -15,6 +15,103 @@ import org.junit.Rule
 import org.junit.Test
 
 class PlayerFlowTest {
+    @Test fun compactGridZoomMarksAndRestores() {
+        val cards = generateCards(7)
+        val restoration = open(Session.Player(cards))
+        ui.onNodeWithText("7 cartillas ▾").performClick()
+        ui.onNodeWithText("Vista compacta").performClick()
+        val first = ui.onNodeWithTag("player-card-0").fetchSemanticsNode().boundsInRoot
+        val second = ui.onNodeWithTag("player-card-1").fetchSemanticsNode().boundsInRoot
+        assertTrue(first.right <= second.left && first.top == second.top)
+        ui.onNodeWithTag("player-card-0").performTouchInput {
+            down(0, center.copy(x = width * .35f))
+            down(1, center.copy(x = width * .65f))
+            moveTo(0, center.copy(x = width * .1f))
+            moveTo(1, center.copy(x = width * .9f))
+            up(0)
+            up(1)
+        }
+        ui.onNodeWithTag("zoom-card-0").assertIsDisplayed()
+        ui.onNodeWithText("Cerrar").performClick()
+        ui.runOnIdle { assertEquals(cards, player().cards) }
+        ui.onNodeWithContentDescription("Ampliar cartilla 2").performClick()
+        ui.onNode(hasText(cards[1].numbers.first().toString()) and hasAnyAncestor(hasTestTag("zoom-card-1"))).performClick()
+        ui.runOnIdle { assertTrue(0 in player().cards[1].marks) }
+        restoration.emulateSavedInstanceStateRestore()
+        ui.onNodeWithTag("zoom-card-1").assertIsDisplayed()
+        ui.onNode(hasContentDescription("Ampliar código QR de la cartilla") and hasAnyAncestor(hasTestTag("zoom-card-1"))).performClick()
+        ui.onNodeWithText("QR de la cartilla 2").assertIsDisplayed()
+        ui.onAllNodesWithText("Cerrar").onLast().performClick()
+        ui.onNodeWithText("Cerrar").performClick()
+        ui.onNodeWithText("7 cartillas ▾").performClick()
+        ui.onNodeWithText("Vista de lista").performClick()
+        ui.onNodeWithTag("player-card-1").assertIsDisplayed()
+        ui.runOnIdle { assertTrue(0 in player().cards[1].marks) }
+    }
+
+    @Test fun hostSwitchesReaderAndRestoresSelection() {
+        val restoration = open(HostSettings().newGame())
+        ui.onNodeWithText("Verificar").performClick()
+        ui.onNodeWithText("Cartilla física").performClick()
+        ui.onNodeWithText("Cartilla física").assertIsSelected()
+        ui.onNodeWithText("Código QR").performClick()
+        restoration.emulateSavedInstanceStateRestore()
+        ui.onNodeWithText("Código QR").assertIsSelected()
+        ui.onNodeWithText("Volver al sorteo").performClick()
+        ui.onNodeWithText("Verificar").assertIsDisplayed()
+    }
+
+    @Test fun playerSwitchesReaderWithoutLosingExistingCards() {
+        val cards = generateCards(2)
+        open(Session.Player(cards))
+        ui.onNodeWithText("2 cartillas ▾").performClick()
+        ui.onNodeWithText("Agregar cartillas").performClick()
+        ui.onNodeWithText("Código QR").performScrollTo().performClick()
+        ui.onNodeWithText("Código QR").assertIsSelected()
+        ui.onNodeWithText("Cartilla física").performClick()
+        ui.onNodeWithText("Cartilla física").assertIsSelected()
+        ui.onNodeWithText("2", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("Código QR").performClick()
+        ui.onNodeWithText("Cancelar escaneo").performClick()
+        ui.runOnIdle { assertEquals(cards, player().cards) }
+    }
+
+    @Test fun repeatedCardShowsOriginalNumberAndKeepsCount() {
+        val card = generateCards(1).single()
+        val showing = mutableStateOf(true)
+        var started = false
+        ui.mainClock.autoAdvance = false
+        ui.setContent {
+            PlayerScanHeader("Cartilla física", 3, "Empezar a jugar") { started = true }
+            if (showing.value) ScanConfirmation(card, 1, duplicate = true) { showing.value = false }
+        }
+        ui.mainClock.advanceTimeBy(400)
+        ui.onNodeWithText("CARTILLA\nREPETIDA").assertIsDisplayed()
+        ui.onNodeWithText("Ya es la cartilla 1. Acerca otra.").assertIsDisplayed()
+        ui.mainClock.advanceTimeBy(1400)
+        ui.mainClock.autoAdvance = true
+        ui.onNodeWithText("CARTILLA\nREPETIDA").assertDoesNotExist()
+        ui.onNodeWithText("3", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("Empezar a jugar").performClick()
+        ui.runOnIdle { assertTrue(started) }
+    }
+
+    @Test fun acceptedCardAppearsThenReturnsToScanner() {
+        val card = requireNotNull(decodeCardQr("08263751740123324762072700596412213356730417364875"))
+        val showing = mutableStateOf(true)
+        ui.mainClock.autoAdvance = false
+        ui.setContent {
+            if (showing.value) ScanConfirmation(card, 2) { showing.value = false }
+        }
+        ui.mainClock.advanceTimeBy(400)
+        ui.onNodeWithText("✓ ¡Cartilla leída!").assertIsDisplayed()
+        ui.onNodeWithText("Cartilla 2 de 10").assertIsDisplayed()
+        ui.onNodeWithText("75").assertIsDisplayed()
+        ui.mainClock.advanceTimeBy(1200)
+        ui.onNodeWithText("✓ ¡Cartilla leída!").assertDoesNotExist()
+        ui.mainClock.autoAdvance = true
+    }
+
     @get:Rule val ui = createAndroidComposeRule<ComponentActivity>()
     private val game = mutableStateOf<Session?>(null)
     private var destination: String? = null
@@ -51,6 +148,18 @@ class PlayerFlowTest {
                 BingoCard(numbers, setOf(4, 20, 24))
             } else BingoCard(numbers)
         }
+    @Test fun compactWinnerScrollsToLastRow() {
+        open(Session.Player(nearWins(10), Pattern.Corners))
+        ui.onNodeWithText("10 cartillas ▾").performClick()
+        ui.onNodeWithText("Vista compacta").performClick()
+        ui.onNode(hasText("7") and hasAnyAncestor(hasTestTag("player-card-1"))).performClick()
+        ui.onNodeWithText("¡Bingo! 2 cartillas ganadoras").assertIsDisplayed()
+        ui.onNodeWithText("Ver otra ›").performClick()
+        ui.onNodeWithTag("player-card-9").assertIsDisplayed()
+        ui.onNode(hasText("7") and hasAnyAncestor(hasTestTag("player-card-9"))).performClick()
+        ui.onNodeWithText("¡Bingo! 2 cartillas ganadoras").assertDoesNotExist()
+    }
+
     @Test fun singleWinnerFitsAndRestoresQr() {
         val restoration = open(Session.Player(nearWins(9), Pattern.Corners))
         ui.onNode(hasScrollToIndexAction()).performScrollToIndex(1)
@@ -126,6 +235,23 @@ class PlayerFlowTest {
         ui.runOnIdle { assertEquals("https://ko-fi.com/javiersoft", destination) }
         ui.onNodeWithText("Privacidad").performScrollTo().performClick()
         ui.onNodeWithText("Apoyo voluntario en Ko-fi", substring = true).assertExists()
+    }
+
+    @Test fun hostOffersBothReadersAndCanCancel() {
+        val restoration = open(HostSettings().newGame())
+        ui.onNodeWithText("Verificar").performClick()
+        restoration.emulateSavedInstanceStateRestore()
+        ui.onNodeWithText("Código QR").assertIsDisplayed()
+        ui.onNodeWithText("Cartilla física").assertIsDisplayed()
+        ui.onNodeWithText("Cancelar").performClick()
+        ui.onNodeWithText("Verificar").assertIsDisplayed()
+    }
+
+    @Test fun playerOffersBothReadersAndGeneration() {
+        ui.setContent { MaterialTheme { PlayerSetup({}, {}) } }
+        ui.onNodeWithText("Generar cartillas").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Código QR").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Cartilla física").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun tvShowsShortAddress() {

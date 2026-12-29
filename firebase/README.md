@@ -28,6 +28,8 @@ El visor reutiliza las casillas mientras se conserva el patrón y el filtro. La 
 
 ### Verificación con Fabri
 
+Desde Android 0.1.17, **Verificar** admite códigos QR y cartillas impresas. Ambos lectores usan el mismo resultado y el mismo campo `card`. En papel, el móvil ignora el centro y lo codifica como `00`. No se envían fotografías. **Escanear otra** conserva el último lector y permite cambiarlo sin salir de la cámara. La vinculación de TV conserva su QR exclusivo.
+
 El visor web y el receptor comparten [la vista del resultado](../app/web/notice.js) y [sus estilos](../app/web/style.css). Las ilustraciones transparentes de Fabri, generadas con IA, se guardan como [pendiente](../app/web/fabri-miss.webp) y [ganadora](../app/web/fabri-win.webp). La cartilla se dibuja aparte y conserva las posiciones originales. El centro libre muestra una estrella y un centro numérico se comprueba como cualquier otro número.
 
 La cuadrícula y la miniatura del tablero usan la misma definición del patrón. Sobre la cartilla verde, el borde dorado señala la figura y el fondo amarillo indica los números pendientes de esa figura. En cartón lleno se omite el borde individual. Si faltan entre uno y cuatro números aparecen sus bolitas. Desde cinco se muestra el total y «¡Seguimos jugando!». Al ganar, la cartilla cambia a dorado, conserva la figura y aparece confeti.
@@ -53,7 +55,9 @@ Todas las pistas conservaron su duración a centésimas de segundo. El [proceso 
 ffmpeg -hide_banner -nostats -i app/web/dist/cast/calls/jorge/05.m4a -af ebur128=peak=true:framelog=verbose -f null -
 ```
 
-Las pruebas con TV web y Cast simulado comprobaron que las voces terminan y la música recupera el volumen. Tras publicar se cotejaron el reproductor y una muestra de audios del servidor con los archivos locales. Falta escuchar la mezcla nueva en equipos físicos, prestando atención a la claridad de las dos repeticiones y a los cambios entre el ánfora, el canto y los resultados.
+Las pruebas con TV web y Cast simulado comprobaron que las voces terminan y la música recupera el volumen. Tras publicar se cotejaron el reproductor y una muestra de audios del servidor con los archivos locales.
+
+Con Android 0.1.16 publicado, el autor informó que TV y Chromecast funcionan bien. Observó mejor rendimiento en televisores con Cast integrado que en sus Chromecast HDMI antiguos. No se ha determinado la causa. Para cerrar la prueba de audio en cada equipo, comparar las dos repeticiones del número y las transiciones entre ánfora, canto y resultados con y sin música. En el receptor que mostró un cuadro negro, comprobar también el inicio de varios giros consecutivos.
 
 Para el diagnóstico, la variante de pruebas registra localmente en `adb logcat -s FabringoPlayback` métricas del reproductor enviadas por el canal Cast. Incluyen tiempos de inicio y duración en milisegundos, esperas, errores y fotogramas totales y descartados si están disponibles. No incluyen códigos de sala ni datos de cartillas. Un valor de −1 indica que falta la medición. El código de error 5 indica que el clip no comenzó en cuatro segundos y el 6 que el reproductor rechazó el inicio.
 
