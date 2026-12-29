@@ -1,0 +1,8 @@
+<template>
+<section id="cierre" data-composition-id="cierre" data-width="1080" data-height="1920" data-layout-allow-overlap><div class="end"><small>YA DISPONIBLE</small><img class="logo" src="assets/fabringo_welcome_logo.png" alt="fabringo_welcome_logo.png"><p>¡Arma tu bingo!</p><img width="600" src="assets/badge-google-play.png" alt="Descárgalo en Google Play"><strong>Desarrollado por JavierSoft</strong></div><div class="sub s0">Fabringo ya está gratis para Android en Google Play.</div></section>
+<script>
+const tl=gsap.timeline({paused:true}),q=s=>"#cierre "+s;
+tl.from(q(".logo"),{scale:.55,opacity:0,duration:.6,ease:"back.out"},0).from(q(".end p"),{opacity:0,y:30,duration:.35},.35).from(q(".end img:last-of-type"),{opacity:0,scale:.75,duration:.4},1.3).from(q("strong"),{opacity:0,y:35,duration:.4},4.8);
+tl.from(q(".s0"),{opacity:0,y:13,duration:.12},1.45).set(q(".s0"),{opacity:0},4.81);
+tl.to({},{duration:8.09},0);window.__timelines["cierre"]=tl;
+</script></template>

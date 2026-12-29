@@ -1,0 +1,8 @@
+<template>
+<section id="pregunta" data-composition-id="pregunta" data-width="1080" data-height="1920" data-layout-allow-overlap><div class="head"><small>NOCHE DE BINGO</small><h1>¿Qué número <em>salió?</em></h1></div><div class="art"><img class="hero" src="assets/fabri-miss.webp" alt="fabri-miss.webp"></div><div class="sub s0">¿Lo repites?</div></section>
+<script>
+const tl=gsap.timeline({paused:true}),q=s=>"#pregunta "+s;
+tl.from(q(".art"),{scale:.83,y:50,opacity:1,duration:.48,ease:"back.out(1.4)"},0).to(q(".art"),{scale:1.04,duration:3.32,ease:"none"},.48);
+tl.from(q(".s0"),{opacity:0,y:13,duration:.12},1.82).set(q(".s0"),{opacity:0},3.27);
+tl.to({},{duration:3.32},0);window.__timelines["pregunta"]=tl;
+</script></template>

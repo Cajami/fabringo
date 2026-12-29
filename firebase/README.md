@@ -81,6 +81,8 @@ Los casos negativos de permisos producen avisos `permission_denied`. Para una pr
 
 ## Publicación
 
+Los [cuatro PDF de cartillas](../cartillas/README.md#estado-y-archivos) están generados localmente y pendientes de publicación. El [script de compilación](../app/web/build.mjs) reconstruye `dist` en cada ejecución y todavía no incluye los PDF. Cuando se integren, conservar las rutas del visor y de Cast y copiar únicamente los PDF del catálogo de impresión. El procedimiento actual publica la web de TV y Cast.
+
 Genera una compilación de producción antes del despliegue. La compilación de prueba usa la misma carpeta `app/web/dist`. Para un cambio del visor o del receptor, publica solo Hosting. El audio y el logo se copian desde el proyecto Android.
 
 ```powershell

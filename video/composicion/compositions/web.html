@@ -1,0 +1,11 @@
+<template>
+<section id="web" data-composition-id="web" data-width="1080" data-height="1920" data-layout-allow-overlap><div class="head"><small>DESDE EL NAVEGADOR</small><h1>Bingo en <em>pantalla</em></h1></div><div class="art"><div class="frame tele"><img class="" src="assets/tv-board.png" alt="tv-board.png"></div><div class="sticker">Vincula con QR o código</div></div><div class="sub s0">Abre el navegador de tu Smart TV,</div><div class="sub s1">tu computadora o tu laptop.</div></section>
+<script>
+const tl=gsap.timeline({paused:true}),q=s=>"#web "+s;
+tl.from(q(".head"),{opacity:0,y:44,duration:.32,ease:"power3.out"},0);
+tl.from(q(".art"),{scale:.83,y:50,opacity:0.5,duration:.48,ease:"back.out(1.4)"},0).to(q(".art"),{scale:1.04,duration:5.83,ease:"none"},.48);
+tl.from(q(".sticker"),{opacity:0,scale:.6,duration:.38,ease:"back.out"},2.35);
+tl.from(q(".s0"),{opacity:0,y:13,duration:.12},0.25).set(q(".s0"),{opacity:0},2.77);
+tl.from(q(".s1"),{opacity:0,y:13,duration:.12},2.77).set(q(".s1"),{opacity:0},5.78);
+tl.to({},{duration:5.83},0);window.__timelines["web"]=tl;
+</script></template>

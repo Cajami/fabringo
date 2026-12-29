@@ -1,0 +1,10 @@
+<template>
+<section id="papel" data-composition-id="papel" data-width="1080" data-height="1920" data-layout-allow-overlap><div class="head"><small>CARTILLAS FÍSICAS</small><h1>Escanea <em>el QR</em></h1></div><div class="art"><div class="frame" style="width:704px;height:734px"><img src="assets/004.png" style="margin-top:-110px" alt="004"></div></div><div class="sub s0">¿Tienes cartillas de papel?</div><div class="sub s1">Usa el código QR.</div></section>
+<script>
+const tl=gsap.timeline({paused:true}),q=s=>"#papel "+s;
+tl.from(q(".head"),{opacity:0,y:44,duration:.32,ease:"power3.out"},0);
+tl.from(q(".art"),{scale:.83,y:50,opacity:0.5,duration:.48,ease:"back.out(1.4)"},0).to(q(".art"),{scale:1.04,duration:3.25,ease:"none"},.48);
+tl.from(q(".s0"),{opacity:0,y:13,duration:.12},0.17).set(q(".s0"),{opacity:0},1.72);
+tl.from(q(".s1"),{opacity:0,y:13,duration:.12},1.72).set(q(".s1"),{opacity:0},3.20);
+tl.to({},{duration:3.25},0);window.__timelines["papel"]=tl;
+</script></template>

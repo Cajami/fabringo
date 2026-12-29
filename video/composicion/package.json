@@ -1,0 +1,1 @@
+{"name":"fabringo-promo","private":true,"scripts":{"check":"hyperframes check","render":"hyperframes render --fps 30 --output ../Fabringo.mp4"},"devDependencies":{"hyperframes":"0.8.228","gsap":"3.15.0"}}

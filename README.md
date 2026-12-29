@@ -6,11 +6,14 @@ Fabringo es una app Android de bingo de 75 bolas con cartillas de 5 × 5. El Jug
 
 - **Android 0.1.17 (18).** [AAB firmado y comprobaciones](#entrega-0117-para-google-play) listos para la subida manual. Esta versión aún no se ha enviado a Google Play.
 
+- **Cartillas para imprimir.** Ya están generadas localmente las 200 cartillas únicas y los cuatro PDF A4. Para retomar, consultar [archivos, validaciones y próximos pasos](cartillas/README.md#estado-y-archivos). Primero probar una hoja de cada tamaño en papel. Quedan pendientes la publicación en Firebase Hosting y la descarga y el envío desde Android. La siguiente serie comienza en FAB-0000201 solo si se decide ampliar el catálogo.
+
 - **Google Play.** Ya está publicada [Fabringo 0.1.16 (17)](https://play.google.com/store/apps/details?id=com.cajami.fabringo). Se cancelaron los envíos de [0.1.14 (15)](app/mobile/android/release-notes/0.1.14.txt) y [0.1.15 (16)](app/mobile/android/release-notes/0.1.15.txt). La siguiente entrega se prepara con el código 18.
 - **Android.** El [resumen de 0.1.16](#entrega-0116-para-google-play) reúne los cambios de las tres versiones, las pruebas y la ubicación del AAB firmado. La instalación de pruebas usa `com.cajami.fabringo.debug` y conserva la copia de Google Play.
 - **TV y Chromecast.** El [visor web](https://fabringo-55657.web.app/) y el [receptor Cast](https://fabringo-55657.web.app/cast/) están publicados. Fabri muestra la cartilla escaneada con el patrón resaltado. Después del envío a Play se subió el volumen de las voces en Hosting. Este ajuste se distribuye al recargar la página o reiniciar la transmisión. [Guía de TV, audio y Cast](firebase/README.md).
 - **Pruebas en equipos reales.** El autor confirmó que la TV y Chromecast funcionan bien. En sus pruebas, Cast integrado en la TV funcionó mejor que sus Chromecast externos antiguos. Queda por verificar la mezcla con y sin música y si reaparece el cuadro negro al iniciar el giro en el receptor afectado.
 - **Privacidad.** Queda por cotejar la declaración de seguridad de los datos de Play con la [política pública](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/) y los flujos de TV y apoyo voluntario.
+- **Campaña de 0.1.16.** La [guía de campaña](video/README.md) reúne los videos de 60 y 26,9 segundos, la imagen del B14, las publicaciones, el texto para WhatsApp y el proyecto editable. TikTok marcó el video de 60 segundos. El autor apeló y aún no ha comunicado el resultado. Consultar el [seguimiento de TikTok](video/README.md#seguimiento-de-tiktok) antes de preparar otra edición.
 - **Trabajo futuro.** [iOS](app/mobile/ios/README.md) tiene una carpeta reservada. El reparto de cartillas desde el anfitrión a otros móviles y una aplicación autónoma de TV con mando siguen en fase de propuesta.
 
 ## Bases del juego

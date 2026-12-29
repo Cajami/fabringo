@@ -1,0 +1,9 @@
+<template>
+<section id="jugador" data-composition-id="jugador" data-width="1080" data-height="1920" data-layout-allow-overlap><div class="head"><small>MODO JUGADOR</small><h1>Hasta <em>10 cartillas</em></h1></div><div class="art"><div class="frame" style="width:596px;height:731px"><img src="assets/jugador.png" style="margin-top:-43px" alt="jugador"></div></div><div class="sub s0">En modo Jugador, crea hasta diez cartillas al azar.</div></section>
+<script>
+const tl=gsap.timeline({paused:true}),q=s=>"#jugador "+s;
+tl.from(q(".head"),{opacity:0,y:44,duration:.32,ease:"power3.out"},0);
+tl.from(q(".art"),{scale:.83,y:50,opacity:0.5,duration:.48,ease:"back.out(1.4)"},0).to(q(".art"),{scale:1.04,duration:3.05,ease:"none"},.48);
+tl.from(q(".s0"),{opacity:0,y:13,duration:.12},0.20).set(q(".s0"),{opacity:0},3.00);
+tl.to({},{duration:3.05},0);window.__timelines["jugador"]=tl;
+</script></template>

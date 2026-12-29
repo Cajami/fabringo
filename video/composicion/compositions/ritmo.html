@@ -1,0 +1,11 @@
+<template>
+<section id="ritmo" data-composition-id="ritmo" data-width="1080" data-height="1920" data-layout-allow-overlap><div class="head"><small>TÚ DIRIGES EL SORTEO</small><h1>A <em>tu ritmo</em></h1></div><div class="art"><div class="frame" style="width:856px;height:723px"><img src="assets/host.png" style="margin-top:-983px" alt="host"></div></div><div class="sub s0">Saca las bolitas una por una</div><div class="sub s1">o elige cada cuántos segundos</div><div class="sub s2">salen en automático.</div></section>
+<script>
+const tl=gsap.timeline({paused:true}),q=s=>"#ritmo "+s;
+tl.from(q(".head"),{opacity:0,y:44,duration:.32,ease:"power3.out"},0);
+tl.from(q(".art"),{scale:.83,y:50,opacity:0.5,duration:.48,ease:"back.out(1.4)"},0).to(q(".art"),{scale:1.04,duration:5.93,ease:"none"},.48);
+tl.from(q(".s0"),{opacity:0,y:13,duration:.12},0.08).set(q(".s0"),{opacity:0},2.08);
+tl.from(q(".s1"),{opacity:0,y:13,duration:.12},2.08).set(q(".s1"),{opacity:0},4.03);
+tl.from(q(".s2"),{opacity:0,y:13,duration:.12},4.03).set(q(".s2"),{opacity:0},5.88);
+tl.to({},{duration:5.93},0);window.__timelines["ritmo"]=tl;
+</script></template>

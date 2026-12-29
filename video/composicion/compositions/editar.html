@@ -1,0 +1,11 @@
+<template>
+<section id="editar" data-composition-id="editar" data-width="1080" data-height="1920" data-layout-allow-overlap><div class="head"><small>ANTES DE MARCAR</small><h1>Agrega o <em>elimina</em></h1></div><div class="art"><div class="frame" style="width:536px;height:727px"><img src="assets/eliminar.png" style="margin-top:-151px" alt="eliminar"><div class="deleted"><img src="assets/resultado.png" alt="Cartilla 3"></div><div class="swipe"></div></div></div><div class="sub s0">Antes de marcar, puedes añadir cartillas</div><div class="sub s1">o deslizar para borrar.</div></section>
+<script>
+const tl=gsap.timeline({paused:true}),q=s=>"#editar "+s;
+tl.from(q(".head"),{opacity:0,y:44,duration:.32,ease:"power3.out"},0);
+tl.from(q(".art"),{scale:.83,y:50,opacity:0.5,duration:.48,ease:"back.out(1.4)"},0).to(q(".art"),{scale:1.04,duration:3.98,ease:"none"},.48);
+tl.to(q(".swipe"),{x:-535,duration:.42,ease:"power2.inOut"},2.51);
+tl.from(q(".s0"),{opacity:0,y:13,duration:.12},0.17).set(q(".s0"),{opacity:0},2.40);
+tl.from(q(".s1"),{opacity:0,y:13,duration:.12},2.40).set(q(".s1"),{opacity:0},3.93);
+tl.to({},{duration:3.98},0);window.__timelines["editar"]=tl;
+</script></template>

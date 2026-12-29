@@ -1,0 +1,11 @@
+<template>
+<section id="cast" data-composition-id="cast" data-width="1080" data-height="1920" data-layout-allow-overlap><div class="head"><small>GOOGLE CAST</small><h1><em>Chromecast</em></h1></div><div class="art"><img class="pic" src="assets/Fabringo-B14.png" alt="Fabringo-B14.png"><div class="frame tele conexion"><img class="" src="assets/conexion.jpeg" alt="conexion.jpeg"></div></div><div class="sub s0">También puedes usar un Chromecast</div><div class="sub s1">externo o el que viene integrado en tu tele.</div></section>
+<script>
+const tl=gsap.timeline({paused:true}),q=s=>"#cast "+s;
+tl.from(q(".head"),{opacity:0,y:44,duration:.32,ease:"power3.out"},0);
+tl.from(q(".art"),{scale:.83,y:50,opacity:0.5,duration:.48,ease:"back.out(1.4)"},0).to(q(".art"),{scale:1.04,duration:5.1,ease:"none"},.48);
+tl.to(q(".conexion"),{opacity:0,scale:1.15,duration:.36},2.04).from(q(".pic"),{opacity:0,scale:.8,duration:.45},2.13);
+tl.from(q(".s0"),{opacity:0,y:13,duration:.12},0.27).set(q(".s0"),{opacity:0},2.32);
+tl.from(q(".s1"),{opacity:0,y:13,duration:.12},2.32).set(q(".s1"),{opacity:0},5.05);
+tl.to({},{duration:5.1},0);window.__timelines["cast"]=tl;
+</script></template>

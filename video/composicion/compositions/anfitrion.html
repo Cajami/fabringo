@@ -1,0 +1,12 @@
+<template>
+<section id="anfitrion" data-composition-id="anfitrion" data-width="1080" data-height="1920" data-layout-allow-overlap><div class="head"><small>MODO ANFITRIÓN</small><h1><em>12</em> patrones</h1></div><div class="art"><div class="frame" style="width:716px;height:733px"><img src="assets/host.png" style="margin-top:-116px" alt="host"></div><div class="sticker">4 voces en español</div></div><div class="sub s0">¿Hoy te toca cantar?</div><div class="sub s1">En modo Anfitrión, elige la figura</div><div class="sub s2">y una de las cuatro voces.</div></section>
+<script>
+const tl=gsap.timeline({paused:true}),q=s=>"#anfitrion "+s;
+tl.from(q(".head"),{opacity:0,y:44,duration:.32,ease:"power3.out"},0);
+tl.from(q(".art"),{scale:.83,y:50,opacity:0.5,duration:.48,ease:"back.out(1.4)"},0).to(q(".art"),{scale:1.04,duration:5.97,ease:"none"},.48);
+tl.from(q(".sticker"),{opacity:0,scale:.6,duration:.38,ease:"back.out"},3.72);
+tl.from(q(".s0"),{opacity:0,y:13,duration:.12},0.05).set(q(".s0"),{opacity:0},1.65);
+tl.from(q(".s1"),{opacity:0,y:13,duration:.12},1.65).set(q(".s1"),{opacity:0},4.05);
+tl.from(q(".s2"),{opacity:0,y:13,duration:.12},4.05).set(q(".s2"),{opacity:0},5.92);
+tl.to({},{duration:5.97},0);window.__timelines["anfitrion"]=tl;
+</script></template>
