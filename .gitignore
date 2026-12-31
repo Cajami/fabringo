@@ -4,9 +4,16 @@ firebase-debug*.log
 database-debug*.log
 firebase-config.local.*
 /firebase/node_modules/
-/app/web/node_modules/
-/app/web/dist/
-/app/web/test-results/
+/app/tv/web/node_modules/
+/app/tv/web/dist/
+/app/tv/web/test-results/
+/app/tv/android/.gradle/
+/app/tv/android/.kotlin/
+/app/tv/android/build/
+/app/tv/android/local.properties
+/app/tv/lg/build/
+/app/tv/web/installed/
+*.ipk
 **/xcuserdata/
 **/DerivedData/
 # Material de trabajo local (capturas, muestras y campañas).

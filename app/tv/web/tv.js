@@ -140,9 +140,22 @@ function checkIdle(){
   expiry=setTimeout(checkIdle,remaining)
 }
 document.addEventListener('visibilitychange',()=>{
+  if(INSTALLED){
+    if(document.hidden){
+      end('Pantalla en pausa')
+      ctx?.suspend().catch(()=>{})
+    }else{
+      ctx?.resume().catch(()=>{})
+      start()
+    }
+    return
+  }
   if(!document.hidden)checkIdle()
 })
 async function decode(url,signal){
+  if(INSTALLED&&(LG||url!=='urn_mix.wav')){
+    url=(DEMO?'http://127.0.0.1:5000/':'https://fabringo-55657.web.app/')+url
+  }
   const res=await fetch(url,{signal})
   if(!res.ok) throw Error('audio')
   return ctx.decodeAudioData(await res.arrayBuffer())
@@ -152,7 +165,7 @@ function prepareAudio(){
   gain=ctx.createGain()
   gain.connect(ctx.destination)
   ctx.onstatechange=updateSound
-  if(casting)ctx.resume().catch(()=>{})
+  if(casting||INSTALLED)ctx.resume().catch(()=>{})
 }
 let speaking=false
 function balanceMusic(){
@@ -535,5 +548,9 @@ function launchReceiver(){
   connectTimeout=setTimeout(()=>end(),30000)
   receiver.start(options)
 }
-if(casting)launchReceiver()
+if(INSTALLED){
+  window.receiverReady=true
+  $('exit').hidden=true
+  if(!document.hidden)start()
+}else if(casting)launchReceiver()
 else start()

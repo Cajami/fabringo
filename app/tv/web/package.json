@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "build:demo": "node build.mjs --demo",
+    "build:demo": "node build.mjs --demo && node build.mjs --demo --installed",
+    "build:lg": "node build.mjs --lg",
     "test": "node --test tv.test.mjs"
   },
   "dependencies": {

@@ -1,0 +1,14 @@
+<es-419>
+¡Descarga 200 cartillas de bingo para imprimir! Elige 2 o 4 por hoja A4, mira la vista previa y comparte los PDF por WhatsApp u otras aplicaciones.
+
+Usa la cámara para jugar con cartillas sin QR o comprobar si ganaron. En Jugador, escanea hasta 10 cartillas seguidas, alterna entre QR y papel y recibe un aviso si repites alguna. Cada cartilla tiene un QR para mostrar al anfitrión.
+
+En vertical, la vista compacta muestra dos cartillas por fila. Amplíalas con dos dedos.
+</es-419>
+<en-US>
+Download 200 printable bingo cards! Choose 2 or 4 cards per A4 sheet, preview the layout and share the PDFs via WhatsApp or other apps.
+
+Use your camera to play with cards without QR codes or check if they won. As a player, scan up to 10 cards in a row, switch between QR codes and paper cards and get alerts for duplicates. Each card has a QR code to show the host.
+
+In portrait mode, switch to compact view to see two cards per row. Spread two fingers to zoom in on any card.
+</en-US>

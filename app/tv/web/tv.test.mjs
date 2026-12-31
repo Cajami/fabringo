@@ -21,6 +21,47 @@ async function trackMusic(page){
 const options=live?JSON.parse((await readFile('work/firebase-config.local.json','utf8')).replace(/^\uFEFF/,'')):
   {apiKey:'demo-only',projectId:'demo-fabringo',appId:'demo',databaseURL:'https://demo-fabringo.firebaseio.com'}
 const site=live?'https://fabringo-55657.web.app/':'http://127.0.0.1:5000/'
+test('Receptor instalado: compatibilidad, QR, audio y salida al segundo plano',{skip:live,timeout:60000},async t=>{
+  const browser=await chromium.launch({args:['--mute-audio','--autoplay-policy=no-user-gesture-required']})
+  t.after(()=>browser.close())
+  const page=await browser.newPage()
+  const local=new URL('./installed/index.html',import.meta.url).href
+  const old=await browser.newPage()
+  await old.addInitScript(()=>{window.AudioContext=undefined})
+  await old.goto(local)
+  assert.match(await old.innerText('#hint'),/Actualiza/)
+  await old.close()
+  await page.goto(local)
+  await page.waitForSelector('#code:visible',{timeout:20000})
+  const code=(await page.innerText('#code')).replaceAll(' ','')
+  const app=initializeApp(options,'installed')
+  t.after(()=>deleteApp(app))
+  const auth=getAuth(app),db=getDatabase(app)
+  connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true})
+  connectDatabaseEmulator(db,'127.0.0.1',9000)
+  const {user}=await signInAnonymously(auth)
+  const path='tv1/'+code
+  await set(ref(db,path+'/host'),user.uid)
+  const ack=new Promise((resolve,reject)=>{
+    const stop=onValue(ref(db,path+'/ack'),s=>{if(s.val()===1)resolve()},reject)
+    t.after(stop)
+  })
+  await set(ref(db,path+'/state'),{rev:1,called:'03',pattern:'Full',urn:true,filtered:false,music:0,voice:'female',event:'ball',time:serverTimestamp()})
+  await Promise.race([ack,page.waitForTimeout(12000).then(()=>assert.fail('El receptor no confirmó el canto'))])
+  assert.ok(await page.isVisible('#game'))
+  assert.ok(await page.isHidden('#exit'))
+  await page.evaluate(()=>{
+    Object.defineProperty(document,'hidden',{configurable:true,value:true})
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  assert.ok(await page.isHidden('#game'))
+  await page.evaluate(()=>{
+    delete document.hidden
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await page.waitForSelector('#code:visible')
+  assert.notEqual((await page.innerText('#code')).replaceAll(' ',''),code)
+})
 test('Cast simulado entrega una sola invitación privada y usa el tablero con audio',{timeout:150000},async t=>{
   // Isolate the receiver. Headless Chrome on Windows can hang on graceful
   // shutdown after repeated video/audio source changes with Web Audio active.

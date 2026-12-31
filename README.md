@@ -1,20 +1,26 @@
 # Fabringo
 
-Fabringo es una app Android de bingo de 75 bolas con cartillas de 5 × 5. El Jugador marca sus cartillas y el Anfitrión dirige el sorteo desde el móvil. Puede mostrar el tablero y reproducir el audio en otra pantalla mediante un navegador o Google Cast.
+Fabringo es una app Android de bingo de 75 bolas con cartillas de 5 × 5. El Jugador marca sus cartillas y el Anfitrión dirige el sorteo desde el móvil. Puede mostrar el tablero y reproducir el audio en otra pantalla mediante Fabringo TV, un navegador o Google Cast.
 
 ## Estado del proyecto
 
-- **Android 0.1.17 (18).** [AAB firmado y comprobaciones](#entrega-0117-para-google-play) listos para la subida manual. Esta versión aún no se ha enviado a Google Play.
+Según Play Console, **ambas aplicaciones tienen cambios en revisión**. Las fechas corresponden a la última actualización indicada por la consola. La publicación de estas versiones aún no está confirmada.
 
-- **Cartillas para imprimir.** Ya están generadas localmente las 200 cartillas únicas y los cuatro PDF A4. Para retomar, consultar [archivos, validaciones y próximos pasos](cartillas/README.md#estado-y-archivos). Primero probar una hoja de cada tamaño en papel. Quedan pendientes la publicación en Firebase Hosting y la descarga y el envío desde Android. La siguiente serie comienza en FAB-0000201 solo si se decide ampliar el catálogo.
+| Aplicación | Paquete | Versión en revisión | Última actualización |
+| --- | --- | --- | --- |
+| [Fabringo móvil](#entrega-0118-para-google-play) | `com.cajami.fabringo` | 0.1.18 (19) | 30 dic 2026 |
+| [Fabringo TV](app/tv/README.md#google-play-tv-100-1) | `com.cajami.fabringotv` | 1.0.0 (1) | 31 dic 2026 |
 
-- **Google Play.** Ya está publicada [Fabringo 0.1.16 (17)](https://play.google.com/store/apps/details?id=com.cajami.fabringo). Se cancelaron los envíos de [0.1.14 (15)](app/mobile/android/release-notes/0.1.14.txt) y [0.1.15 (16)](app/mobile/android/release-notes/0.1.15.txt). La siguiente entrega se prepara con el código 18.
-- **Android.** El [resumen de 0.1.16](#entrega-0116-para-google-play) reúne los cambios de las tres versiones, las pruebas y la ubicación del AAB firmado. La instalación de pruebas usa `com.cajami.fabringo.debug` y conserva la copia de Google Play.
+- **Móvil.** La última publicación confirmada es [0.1.16 (17)](https://play.google.com/store/apps/details?id=com.cajami.fabringo). Se cancelaron los envíos 0.1.14 y 0.1.15. La 0.1.18 incorpora la lectura de cartillas de papel, el escaneo continuo y la vista compacta de 0.1.17, que quedó sin enviar.
+- **Fabringo TV.** Primera entrega de producción en el canal **Solo en Android TV**, también para Google TV. El anfitrión controla la partida desde el móvil. El paquete de LG webOS sigue en pruebas locales, con la prueba física y el despliegue de las cabeceras de audio pendientes.
+- **Seguimiento.** Comprobar cada paquete por separado en Play Console antes de preparar otra entrega. Registrar la publicación de cada uno cuando se confirme su disponibilidad en producción.
+- **Cartillas para imprimir.** Los [cuatro PDF de las 200 cartillas](cartillas/README.md#estado-y-archivos) y el índice están en [GitHub Releases](https://github.com/Cajami/fabringo/releases/tag/cartillas-v1). En el móvil, **Cartillas Bingo** permite elegir dos o cuatro por hoja A4. Falta comprobar una hoja impresa de cada tamaño.
+- **Desarrollo local.** La copia de pruebas `com.cajami.fabringo.debug` conserva la instalación de Google Play. Revisa `git status --short` al retomar el proyecto. Los archivos publicados en GitHub Releases y los cambios de código en la rama son independientes.
 - **TV y Chromecast.** El [visor web](https://fabringo-55657.web.app/) y el [receptor Cast](https://fabringo-55657.web.app/cast/) están publicados. Fabri muestra la cartilla escaneada con el patrón resaltado. Después del envío a Play se subió el volumen de las voces en Hosting. Este ajuste se distribuye al recargar la página o reiniciar la transmisión. [Guía de TV, audio y Cast](firebase/README.md).
-- **Pruebas en equipos reales.** El autor confirmó que la TV y Chromecast funcionan bien. En sus pruebas, Cast integrado en la TV funcionó mejor que sus Chromecast externos antiguos. Queda por verificar la mezcla con y sin música y si reaparece el cuadro negro al iniciar el giro en el receptor afectado.
-- **Privacidad.** Queda por cotejar la declaración de seguridad de los datos de Play con la [política pública](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/) y los flujos de TV y apoyo voluntario.
+- **Pruebas en equipos reales.** El autor confirmó la vinculación con el móvil y el audio de [Fabringo TV 1.0.0](app/tv/README.md#comprobaciones) en un JVC 2K TV con Android TV 14. En pruebas anteriores, Cast integrado en la TV funcionó mejor que sus Chromecast externos antiguos. Queda por verificar la mezcla con y sin música y si reaparece el cuadro negro al iniciar el giro en el receptor afectado.
+- **Privacidad.** La [política pública de Fabringo TV](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo-tv/) está disponible. La [política de la app](app/mobile/android/src/main/assets/privacidad.txt) ya describe el reconocimiento local con ML Kit y las descargas desde GitHub. Queda incorporar ambos puntos a la [política pública del móvil](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/) y cotejar la declaración de seguridad de datos de Play, incluidos TV y apoyo voluntario.
 - **Campaña de 0.1.16.** La [guía de campaña](video/README.md) reúne los videos de 60 y 26,9 segundos, la imagen del B14, las publicaciones, el texto para WhatsApp y el proyecto editable. TikTok marcó el video de 60 segundos. El autor apeló y aún no ha comunicado el resultado. Consultar el [seguimiento de TikTok](video/README.md#seguimiento-de-tiktok) antes de preparar otra edición.
-- **Trabajo futuro.** [iOS](app/mobile/ios/README.md) tiene una carpeta reservada. El reparto de cartillas desde el anfitrión a otros móviles y una aplicación autónoma de TV con mando siguen en fase de propuesta.
+- **Trabajo futuro.** [iOS](app/mobile/ios/README.md) tiene una carpeta reservada. El reparto de cartillas desde el anfitrión a otros móviles sigue en fase de propuesta.
 
 ## Bases del juego
 
@@ -49,6 +55,7 @@ El Anfitrión puede cambiar en cualquier momento entre **Bola siguiente** manual
 | Modo | Quién controla | Dónde se ve el sorteo |
 | --- | --- | --- |
 | Solo móvil | El anfitrión desde el móvil. | En el móvil del anfitrión. |
+| Fabringo TV instalada | El anfitrión desde Android. | En el móvil y en el receptor de TV vinculado por QR o código. |
 | Pantalla web en TV, PC o laptop | El anfitrión desde Android. | En el móvil y en un navegador compatible con audio Ogg y Web Audio. |
 | Móvil con Chromecast | El anfitrión desde el móvil. | En el móvil y, al mismo tiempo, en la TV conectada al Chromecast. |
 
@@ -56,7 +63,7 @@ Cada partida tiene un solo dispositivo anfitrión. En el modo Chromecast, el mó
 
 ### Vincular una pantalla por internet
 
-1. Abre [Fabringo TV](https://fabringo-55657.web.app) en la TV o computadora. El QR y el código aparecen automáticamente y se renuevan cada cinco minutos hasta vincularse. Si aparece **Activar sonido**, pulsa **OK** en el mando, **Enter** en el teclado o haz clic antes de empezar. Hasta entonces el visor funciona en silencio.
+1. Abre la aplicación Fabringo TV en el televisor o abre el [visor web de Fabringo TV](https://fabringo-55657.web.app) en la TV o computadora. El QR y el código aparecen automáticamente y se renuevan cada cinco minutos hasta vincularse. Si aparece **Activar sonido**, pulsa **OK** en el mando, **Enter** en el teclado o haz clic antes de empezar. Hasta entonces el visor funciona en silencio.
 2. En Fabringo entra en **Anfitrión → Comenzar el bingo → TV** antes de empezar o durante la partida. En **Vincular pantalla**, escanea el QR de la otra pantalla o escribe su código de ocho caracteres (dos grupos de cuatro, con separación automática). No uses **Verificar**, que corresponde a las cartillas.
 3. Al aparecer **Pantalla vinculada**, pulsa **Cerrar**. El móvil conserva los botones y el historial. La TV muestra el tablero, el patrón y las últimas bolas. Reproduce las voces, los efectos y la música. Controla el volumen del acompañamiento desde **Ajustes**.
 4. **Verificar** conserva el canto durante el escaneo. Una cartilla válida lo interrumpe y activa la voz del resultado. Con Android 0.1.16 o posterior, Fabri presenta la cartilla verde con las marcas del sorteo. El borde dorado identifica la figura y el amarillo señala sus números pendientes. Para cartón lleno se omite el borde individual. Se muestran hasta cuatro bolitas pendientes. A partir de cinco se indica el total con «¡Seguimos jugando!». Al ganar, la cartilla pasa a dorado con confeti y conserva el patrón resaltado. Con versiones anteriores del anfitrión solo se muestran Fabri y el resultado.
@@ -92,7 +99,7 @@ Si `standard` es positivo y `fabringo` es cero, el SDK detectó dispositivos que
 El Jugador anuncia «¡Bingo!» en persona. Ante un reclamo, el Anfitrión puede pausar el ritmo automático y validar sucesivamente las cartillas contra el mismo historial. Si dos cartillas resultan ganadoras, se reparte el premio. La partida termina cuando el Anfitrión pulsa **Terminar** y confirma la acción. El seguimiento continuo de cartillas y el botón del Jugador para anunciar bingo quedan fuera de esta fase.
 
 - **Sorteo desde el móvil.** Cuando un jugador canta bingo, el anfitrión escanea el QR o los números impresos y Fabringo dibuja la misma cartilla, con los números en sus posiciones originales. La pantalla de verificación marca automáticamente las casillas cuyos números ya salieron y muestra si se cumple el patrón ganador fijado al iniciar. La comprobación usa solo el historial del anfitrión. El QR identifica la disposición, sin acreditar quién recibió la cartilla.
-- **Propuesta futura para una app autónoma de TV.** El anfitrión verifica los números uno por uno en la tarjeta del jugador, con el historial del sorteo en la TV y el patrón ganador como referencia. Esta modalidad se valida manualmente.
+- **Fabringo TV.** El mando permite activar el sonido, reintentar la conexión y salir. El anfitrión escanea y valida las cartillas en el móvil.
 
 ### Formato del QR para 75 bolas
 
@@ -100,7 +107,7 @@ Fabringo codifica cada cartilla de 5 × 5 recorriendo sus filas de arriba abajo 
 
 El Jugador puede importar este QR con la cámara y sin conexión. La app rechaza QR inválidos o disposiciones repetidas. Si el QR trae un número válido en el centro, la app lo conserva y el botón **Ver QR** queda debajo de la cartilla. Las cartillas generadas en Fabringo mantienen el centro libre. El lector de verificación del Anfitrión usa este mismo formato.
 
-En 0.1.17, tanto Jugador como Anfitrión permiten alternar entre **Código QR** y **Cartilla física** desde la cámara. La opción activa aparece en dorado. El cambio conserva el lote del Jugador y el historial del Anfitrión. **Escanear otra** abre el último lector usado. La vinculación de TV mantiene su lector exclusivo de QR.
+Desde 0.1.17, tanto Jugador como Anfitrión permiten alternar entre **Código QR** y **Cartilla física** desde la cámara. La opción activa aparece en dorado. El cambio conserva el lote del Jugador y el historial del Anfitrión. **Escanear otra** abre el último lector usado. La vinculación de TV mantiene su lector exclusivo de QR.
 
 Jugador agrega automáticamente cada lectura válida, muestra el contador y avisa si la cartilla ya existe. Tanto con **Código QR** como con **Cartilla física**, «¡Cartilla leída!» muestra la cartilla aceptada en el centro. Mientras se encoge se pausa la lectura. Cuando desaparece, presenta la siguiente. Si vuelves a leer una cartilla, se oscurece la cartilla y aparece una X roja con «CARTILLA REPETIDA» en dos líneas. El aviso muestra su número original y se desvanece sin incrementar el contador de la derecha. El botón muestra **Cancelar escaneo** antes de la primera incorporación y luego **Empezar a jugar** o **Agregar a la partida**. Volver también incorpora el lote. Las animaciones de lectura son exclusivas de Jugador. Anfitrión valida directamente y muestra el resultado en la pantalla vinculada. Se admiten hasta diez cartillas, contando las anteriores. Antes de marcar números puedes eliminar cartillas desde el menú del contador.
 
@@ -127,7 +134,7 @@ Las cartillas se juegan de forma independiente. La modalidad vinculada de la tab
 
 | Modo | Flujo | Alcance de la unicidad |
 | --- | --- | --- |
-| Independiente | El anfitrión dirige el sorteo. Cada jugador elige cuántas cartillas quiere y su móvil las genera de forma aleatoria. El marcado es manual. | El móvil evita tableros repetidos entre sus cartillas para esa partida. Puede haber coincidencias entre móviles. |
+| Independiente | El anfitrión dirige el sorteo. Cada jugador genera cartillas o las importa por QR o cámara. El marcado es manual. | El móvil evita tableros repetidos entre sus cartillas para esa partida. Puede haber coincidencias entre móviles. |
 | Vinculado | El Anfitrión crea la partida y muestra un QR para unirse. Cada Jugador envía su nombre o apodo al escanearlo. Si todavía no tiene uno, la app se lo pide. Se puede configurar de antemano desde el rol Jugador. El Anfitrión ve la lista de personas enlazadas, indica cuántas cartillas entrega a cada una y su dispositivo las genera y distribuye por Firebase. El Jugador recibe sus cartillas y las marca a mano. | El Anfitrión controla los duplicados al emitir las cartillas para la partida. |
 
 En la propuesta de reparto, el QR de partida lo muestra el anfitrión y lo escanea el jugador para unirse. El QR de cartilla lo muestra el jugador y lo escanea el anfitrión cuando dirige desde el móvil. En una partida vinculada dirigida desde la TV, la TV muestra el QR para unirse y el anfitrión comprueba el bingo manualmente.
@@ -173,7 +180,7 @@ Diagnóstico del 22 de noviembre de 2026.
 
 ## Desarrollo Android nativo
 
-El proyecto Android de Kotlin y Jetpack Compose se compila desde `app/mobile/android`. [iOS](app/mobile/ios/README.md) se reserva para después de la integración de TV y Chromecast. La pantalla web de TV se desarrolla en `app/web`. Una app independiente con mando para Android TV sería una etapa distinta.
+El proyecto Android de Kotlin y Jetpack Compose se compila desde `app/mobile/android`. [iOS](app/mobile/ios/README.md) se reserva para después de la integración de TV y Chromecast. La pantalla web de TV se desarrolla en `app/tv/web`. [Fabringo TV](app/tv/README.md) comparte ese visor con los receptores para Android TV, Google TV y LG webOS. El móvil conserva el control del juego.
 
 En **Jugador** puedes generar o importar cartillas. En **Cartillas nuevas**, se elige la cantidad de una a diez con los botones − y + y se pulsa **Generar cartillas**. En **Escanear cartillas** elige **Código QR** o **Cartilla física** y pulsa **Empezar a jugar** al terminar el lote. Todas se marcan manualmente y tienen una vista de QR ampliado. La partida se guarda en el dispositivo y se elimina al terminar.
 
@@ -187,7 +194,7 @@ Mientras ninguna cartilla tenga marcas, toca el contador de cartillas para abrir
 
 Para eliminar una cartilla, deslízala a la izquierda o a la derecha o toca la papelera central. El borrado es inmediato. Las demás conservan su número y color durante la edición, incluso al girar el móvil. Si quitas la 2 de tres cartillas, verás la 1 y la 3. Al pulsar **Listo** o volver atrás, se renumeran como 1 y 2. La última cartilla se conserva.
 
-Cuando una cartilla completa el patrón, la vista se desplaza a la primera ganadora sin reordenar las cartillas. El aviso dorado inferior indica el número de la cartilla o el total de ganadoras. **Ver otra** permite recorrerlas. El aviso se actualiza al quitar marcas o cambiar el patrón. El resultado se basa en las marcas del jugador y el anfitrión lo comprueba por QR.
+Cuando una cartilla completa el patrón, la vista se desplaza a la primera ganadora sin reordenar las cartillas. El aviso dorado inferior indica el número de la cartilla o el total de ganadoras. **Ver otra** permite recorrerlas. El aviso se actualiza al quitar marcas o cambiar el patrón. El resultado se basa en las marcas del jugador y el anfitrión lo comprueba por QR o escaneando la cartilla física.
 
 En Jugador, **Terminar** ofrece **Jugar de nuevo** para limpiar las marcas manteniendo el patrón, **Terminar la partida** para volver a elegir o escanear cartillas, y **Seguir jugando** para cancelar. Desde la preparación de cualquiera de los dos modos, **Volver** regresa a la pantalla principal.
 
@@ -218,6 +225,14 @@ $env:JAVA_HOME = 'C:/Program Files/Android/Android Studio1/jbr'
 
 El proyecto fija Gradle 9.1.0, Android Gradle Plugin 9.0.1 y Compose BOM 2025.08.00. La APK de depuración se genera en `app/mobile/android/build/outputs/apk/debug/Fabringo-debug.apk`. Se verificaron la compilación, la firma de depuración y la codificación y lectura de 200 QR generados con cartillas de prueba. La prueba automatizada usa cartillas en memoria. La lectura de un QR con la cámara se prueba por separado. [Compatibilidad de Android Gradle Plugin 9.0.1](https://developer.android.com/build/releases/agp-9-0-0-release-notes)
 
+### Cartillas Bingo
+
+El acceso con el icono de impresora está en la esquina superior derecha del inicio, sin desplazar el logo ni los modos de juego. Elige **2 por hoja** (horizontal, opción inicial) o **4 por hoja** (vertical). **Vista previa** muestra la primera página real del primer lote del formato elegido. Los dos tamaños usan las mismas series. Descarga los lotes 001–100 y 101–200 una sola vez cada uno para reunir las 200 cartillas.
+
+El archivo se guarda en **Descargas/Fabringo/**. Desde Android 10, Fabringo descarga desde GitHub Releases por HTTPS y guarda el PDF mediante MediaStore. La transferencia continúa al salir de la pantalla mientras siga vivo el proceso. Si Android cierra el proceso, pulsa **Reintentar**. En Android 7 a 9 se usa DownloadManager y se solicita permiso de escritura al descargar. La tarjeta muestra el avance, los MB restantes y una estimación si hay suficientes datos. Permite cancelar o reintentar. Tras descargar puedes abrir el PDF, compartirlo por WhatsApp o elegir otra aplicación. El envío requiere una acción del usuario. La app conserva los identificadores de descarga en el dispositivo para recuperar el estado al volver. Mientras el archivo esté disponible se ofrecen las acciones de abrir y compartir. Si se elimina vuelve a aparecer la descarga.
+
+En la variante de pruebas se puede abrir directamente el catálogo con `adb shell am start -n com.cajami.fabringo.debug/com.fabringo.mobile.MainActivity --ez previewPrint true` al iniciar una actividad nueva. Al volver se recupera la partida guardada. Para comprobar la cabecera y el menú sin descargar archivos, usa `PrintFlowTest#printHeaderAndSavedFileActions`. Para probar también la descarga, ejecuta `PrintFlowTest#previewDownloadReopenAndShare` con el dispositivo conectado a internet. La prueba descarga el lote 001–100 de cuatro por hoja si no está guardado y verifica las opciones de compartir sin enviar mensajes. `PrintFlowTest#githubPrintDownload` verifica la URL de GitHub del lote 101–200 de cuatro por hoja, lo descarga si falta y comprueba el número de páginas.
+
 ### Identidad y apoyo voluntario en Android
 
 La pantalla de selección muestra el logo completo. La preparación de Jugador y Anfitrión muestra el símbolo y el nombre de Fabringo en ambas orientaciones. Durante la partida, el espacio se reserva para el juego. La TV mantiene su propia marca.
@@ -228,14 +243,29 @@ Al revisar la configuración de Ko-fi, verifica el destinatario, los datos que a
 
 ### Pruebas de interfaz en Android
 
+Para cambios puntuales ejecuta solo las pruebas afectadas. Para el AAB de Google Play ejecuta la batería completa, incluidas las [pruebas de Firebase, TV y Cast](firebase/README.md).
+
 `PlayerFlowTest` usa partidas en memoria con la variante de pruebas. Comprueba el desplazamiento a las ganadoras, la recuperación del QR, la repetición, la edición de cartillas, la vuelta a la preparación de cada modo, la dirección de TV y la confirmación del enlace de apoyo con un navegador simulado. Para repetirlo con un móvil desbloqueado, ejecuta desde `app/mobile/android` con ADB disponible y prueba en ambas orientaciones.
 
 ```powershell
 .\gradlew.bat assembleDebug assembleDebugAndroidTest
 adb install -r build/outputs/apk/debug/Fabringo-debug.apk
 adb install -r build/outputs/apk/androidTest/debug/Fabringo-debug-androidTest.apk
+# Vertical, incluidas las dos pruebas de vista compacta
 adb shell am instrument -w com.cajami.fabringo.debug.test/androidx.test.runner.AndroidJUnitRunner
+# Horizontal, con el móvil ya girado
+adb shell am instrument -w -e notClass "com.fabringo.mobile.PlayerFlowTest#compactGridZoomMarksAndRestores,com.fabringo.mobile.PlayerFlowTest#compactWinnerScrollsToLastRow" com.cajami.fabringo.debug.test/androidx.test.runner.AndroidJUnitRunner
 ```
+
+### Entrega 0.1.18 para Google Play
+
+El envío de producción figura en revisión. El AAB firmado está en `work/entregas/0.1.18-19/Fabringo-0.1.18-19.aab`, fuera de Git. Las [notas en español latino e inglés](app/mobile/android/release-notes/0.1.18.txt) reúnen el escaneo y la vista compacta de 0.1.17 con las 200 cartillas imprimibles de 0.1.18. La vista previa y los avisos de descarga se muestran por separado.
+
+SHA-256 del AAB verificado de 44 435 307 bytes: `576CF41E59C392009DF090882C0CB4A6E242B82FA6628F0326AA116C103DE790`.
+
+Se verificó el manifiesto de `com.cajami.fabringo` con código 19, versión 0.1.18, mínimo 24 y objetivo 36. El certificado de subida coincide con 0.1.17. Pasaron 21 pruebas unitarias, 17 de interfaz en vertical y 15 en horizontal en el móvil, tres de reglas y salas y dos de TV web y Cast simulado. Lint de producción informó 15 advertencias y ningún error.
+
+Queda pendiente cotejar la política pública del móvil y la declaración de seguridad de datos para ML Kit y las descargas desde GitHub. Quedan pendientes las pruebas de impresión en papel y del cambio de lector con una TV física.
 
 ### Entrega 0.1.17 para Google Play
 
@@ -244,7 +274,7 @@ El archivo de subida es `work/entregas/0.1.17-18/Fabringo-0.1.17-18.aab`, fuera 
 - **Jugador.** Escaneo continuo de cartillas físicas y QR, aviso de duplicados, QR ampliable para las cartillas de papel y vista compacta con zoom.
 - **Anfitrión.** El botón **Verificar** comprueba cartillas de papel y QR contra el mismo historial. Se puede cambiar de lector sin salir de la cámara.
 - **Pruebas.** Pasaron 21 pruebas unitarias y las pruebas de interfaz de la copia instalada en el móvil, 14 en vertical y 12 en horizontal. Las dos de la cuadrícula son exclusivas de vertical. Lint de producción informó 15 advertencias y ningún error. La imagen de referencia se reconoció en cuatro orientaciones. Pasaron las tres pruebas de reglas y salas de Firebase y las dos de TV web y Cast simulado con emuladores locales.
-- **Antes de publicar.** Confirma en Play Console que el código 18 está disponible. Revisa la política pública y la declaración de seguridad de datos para ML Kit. Queda comprobar el cambio entre QR y papel durante una partida con TV física y ampliar las pruebas a otros diseños impresos.
+- **Estado.** Esta entrega quedó sustituida por la 0.1.18 (19). Sus cambios y notas se incluyen en esa versión.
 
 ### APK anterior de pruebas de 0.1.17
 
@@ -287,9 +317,9 @@ $env:FABRINGO_SIGNING_PROPERTIES = 'C:/ruta/local/de/firma/key.properties'
 Remove-Item Env:FABRINGO_SIGNING_PROPERTIES
 ```
 
-El comando lee el archivo de firma en su ubicación original. Cada equipo puede apuntar `FABRINGO_SIGNING_PROPERTIES` a su archivo de propiedades o mantener un `key.properties` local en `app/mobile/android`. Los cuatro campos son `storeFile`, `storePassword`, `keyAlias` y `keyPassword`. Una ruta de almacén relativa se interpreta desde la carpeta del archivo de propiedades. El AAB se genera en `app/mobile/android/build/outputs/bundle/release/Fabringo-release.aab`. La copia histórica de 0.1.11 anterior a la reorganización quedó en `app/mobile/build/outputs/bundle/release/Fabringo-0.1.11-12.aab`. Los archivos de firma y los binarios de compilación están excluidos de Git.
+El comando lee el archivo de firma en su ubicación original. Cada equipo puede apuntar `FABRINGO_SIGNING_PROPERTIES` a su archivo de propiedades o mantener un `key.properties` local en `app/mobile/android`. Los cuatro campos son `storeFile`, `storePassword`, `keyAlias` y `keyPassword`. Una ruta de almacén relativa se interpreta desde la carpeta del archivo de propiedades. El AAB se genera en `app/mobile/android/build/outputs/bundle/release/Fabringo-release.aab`. La copia histórica de 0.1.11 anterior a la reorganización quedó en `work/entregas/legacy-mobile/build/outputs/bundle/release/Fabringo-0.1.11-12.aab`. Los archivos de firma y los binarios de compilación están excluidos de Git.
 
-La pantalla de inicio muestra la versión instalada junto a **Privacidad** en vertical y horizontal. El texto de privacidad en `app/mobile/android/src/main/assets/privacidad.txt` describe cámara, almacenamiento local, Firebase, verificación de cartillas en TV, Google Cast y el enlace a Ko-fi. Su copia pública se mantiene en `Cajami/javiersoft-politicas-privacidad`, archivo `docs/fabringo/index.html`. La URL pública para la ficha está disponible en GitHub Pages. [Política de privacidad de Fabringo](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/)
+La pantalla de inicio muestra la versión instalada junto a **Privacidad** en vertical y horizontal. El texto de privacidad en `app/mobile/android/src/main/assets/privacidad.txt` describe cámara, ML Kit, descargas desde GitHub, almacenamiento local, Firebase, verificación de cartillas en TV, Google Cast y el enlace a Ko-fi. Su copia pública se mantiene en `Cajami/javiersoft-politicas-privacidad`, archivo `docs/fabringo/index.html`. La URL pública para la ficha está disponible en GitHub Pages. [Política de privacidad de Fabringo](https://cajami.github.io/javiersoft-politicas-privacidad/fabringo/)
 
 Para 0.1.10 se ejecutaron `assembleDebug`, `lintDebug`, `testDebugUnitTest`, `bundleRelease` y `lintRelease`. Se verificaron el manifiesto, las 300 locuciones, la firma y la coincidencia del certificado de subida con 0.1.9. Las [notas de Google Play](app/mobile/android/release-notes/0.1.10.txt) están disponibles en español latino e inglés. La subida a Play Console es manual.
 

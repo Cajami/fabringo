@@ -89,9 +89,17 @@ class MainActivity : FragmentActivity() {
                         .background(Brush.verticalGradient(listOf(Color(0xFF172D75), Color(0xFF0A143D), Color(0xFF241854))))
                         .safeDrawingPadding(),
                 ) {
-                    Fabringo(active, foreground, announcer.playing || announcer.tv.speaking || announcer.tv.pending,
-                        announcer.tv, settings, ::updateSettings, ::updateSession, ::markCard,
-                        announcer::stop, announcer::review, announcer::sample, storage)
+                    var previewPrint by rememberSaveable {
+                        mutableStateOf(BuildConfig.DEBUG && intent.getBooleanExtra("previewPrint", false))
+                    }
+                    if (previewPrint) {
+                        BackHandler { previewPrint = false }
+                        PrintScreen { previewPrint = false }
+                    } else {
+                        Fabringo(active, foreground, announcer.playing || announcer.tv.speaking || announcer.tv.pending,
+                            announcer.tv, settings, ::updateSettings, ::updateSession, ::markCard,
+                            announcer::stop, announcer::review, announcer::sample, storage)
+                    }
                 }
             }
         }
@@ -163,7 +171,7 @@ private val GameColors = darkColorScheme(
     onBackground = Ice,
 )
 
-private enum class Setup { Home, Host, Player }
+private enum class Setup { Home, Host, Player, Print }
 
 @Composable
 internal fun Fabringo(
@@ -206,7 +214,9 @@ internal fun Fabringo(
             Setup.Home -> Welcome(
                 onHost = { setup = Setup.Host },
                 onPlayer = { setup = Setup.Player },
+                onPrint = { setup = Setup.Print },
             )
+            Setup.Print -> PrintScreen(back)
             Setup.Host -> HostSetup(back, announcing, onVoiceSample, settings, onSettings, tv) {
                 setup = Setup.Home
                 onSession(settings.newGame())
@@ -289,7 +299,7 @@ internal fun ModeHeader(mode: String, onBack: () -> Unit, modifier: Modifier = M
 }
 
 @Composable
-private fun Welcome(onHost: () -> Unit, onPlayer: () -> Unit) {
+private fun Welcome(onHost: () -> Unit, onPlayer: () -> Unit, onPrint: () -> Unit) {
     val context = LocalContext.current
     val versionName = remember(context) {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName
@@ -334,25 +344,42 @@ private fun Welcome(onHost: () -> Unit, onPlayer: () -> Unit) {
                 Text("Versión $versionName", color = Ice.copy(alpha = .82f), style = MaterialTheme.typography.labelMedium)
             }
         }
-        if (wide) {
-            Row(
-                Modifier.widthIn(max = 960.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
-                horizontalArrangement = Arrangement.spacedBy(24.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { branding() }
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) { roles() }
+        // Symmetric clearance keeps the original center. Short screens scroll as one.
+        Box(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+            contentAlignment = Alignment.Center) {
+            if (wide) {
+                Row(
+                    Modifier.widthIn(max = 960.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 54.dp),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { branding() }
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) { roles() }
+                }
+            } else {
+                Column(
+                    Modifier.widthIn(max = 480.dp).fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 54.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(if (compactHeight) 6.dp else 12.dp),
+                ) {
+                    branding()
+                    roles()
+                }
             }
-        } else {
-            Column(
-                Modifier.widthIn(max = 480.dp).fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(if (compactHeight) 6.dp else 12.dp),
+            Surface(
+                onClick = onPrint,
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 16.dp),
+                shape = RoundedCornerShape(24.dp),
+                color = Navy.copy(alpha = .7f),
+                border = BorderStroke(1.dp, BlueEdge.copy(alpha = .7f)),
             ) {
-                branding()
-                roles()
+                Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.ic_print), null, Modifier.size(23.dp), tint = Gold)
+                    Text("Cartillas Bingo", color = Ice, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }

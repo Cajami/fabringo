@@ -12,7 +12,7 @@ async function encode(args){
 }
 
 // Only process the TV copies. Both codecs start from the same original recording.
-const cache='../../work/tv-voices'
+const cache='../../../work/tv-voices'
 const filter='volume=6dB,aresample=192000,alimiter=limit=0.82:attack=2:release=15:level=0:latency=1,aresample=48000'
 const webCodec=['-c:a','libvorbis','-q:a','7']
 async function truePeak(file){

@@ -1,0 +1,13 @@
+{
+  "id": "com.cajami.fabringotv",
+  "version": "1.0.0",
+  "vendor": "JavierSoft",
+  "type": "web",
+  "requiredACG": [],
+  "main": "index.html",
+  "title": "Fabringo TV",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "resolution": "1920x1080",
+  "bgColor": "#090F3A"
+}

@@ -7,8 +7,11 @@
   "database": { "rules": "firebase/database.rules.json" },
   "hosting": {
     "site": "fabringo-55657",
-    "public": "app/web/dist",
+    "public": "app/tv/web/dist",
     "headers": [
+      { "regex": ".*[.](ogg|wav)$", "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ] },
       { "source": "**", "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "no-referrer" },

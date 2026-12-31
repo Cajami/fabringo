@@ -1,5 +1,7 @@
 # Pantalla de TV y salas privadas
 
+Los [receptores instalables de Android TV y LG](../app/tv/README.md) comparten el visor en `app/tv/web`. El sitio y el receptor Cast conservan sus URL. El [estado de Google Play](../README.md#estado-del-proyecto) se registra por separado para el móvil y Android TV. La interfaz y la marca de los receptores instalados se actualizan al distribuir otro paquete. Hosting sirve las voces y la música. El cambio de CORS de `firebase.json` para audio público está pendiente de despliegue.
+
 Desde Android 0.1.15, Anfitrión muestra `fabringo-55657.web.app` para escribirlo en la barra de direcciones. Si el navegador de la TV lo interpreta como búsqueda, escribe `https://fabringo-55657.web.app`.
 
 Para retirar esa dirección sin redirigir en una futura migración, sirve el nuevo dominio desde otro sitio de Hosting, actualiza el visor en Android y cambia la URL del receptor en Google Cast. Verifica la vinculación y el audio antes de desactivar el sitio anterior. Añadir un dominio al mismo sitio mantendría ambos nombres activos. Las versiones antiguas seguirán mostrando la dirección anterior.
@@ -30,7 +32,7 @@ El visor reutiliza las casillas mientras se conserva el patrón y el filtro. La 
 
 Desde Android 0.1.17, **Verificar** admite códigos QR y cartillas impresas. Ambos lectores usan el mismo resultado y el mismo campo `card`. En papel, el móvil ignora el centro y lo codifica como `00`. No se envían fotografías. **Escanear otra** conserva el último lector y permite cambiarlo sin salir de la cámara. La vinculación de TV conserva su QR exclusivo.
 
-El visor web y el receptor comparten [la vista del resultado](../app/web/notice.js) y [sus estilos](../app/web/style.css). Las ilustraciones transparentes de Fabri, generadas con IA, se guardan como [pendiente](../app/web/fabri-miss.webp) y [ganadora](../app/web/fabri-win.webp). La cartilla se dibuja aparte y conserva las posiciones originales. El centro libre muestra una estrella y un centro numérico se comprueba como cualquier otro número.
+El visor web y el receptor comparten [la vista del resultado](../app/tv/web/notice.js) y [sus estilos](../app/tv/web/style.css). Las ilustraciones transparentes de Fabri, generadas con IA, se guardan como [pendiente](../app/tv/web/fabri-miss.webp) y [ganadora](../app/tv/web/fabri-win.webp). La cartilla se dibuja aparte y conserva las posiciones originales. El centro libre muestra una estrella y un centro numérico se comprueba como cualquier otro número.
 
 La cuadrícula y la miniatura del tablero usan la misma definición del patrón. Sobre la cartilla verde, el borde dorado señala la figura y el fondo amarillo indica los números pendientes de esa figura. En cartón lleno se omite el borde individual. Si faltan entre uno y cuatro números aparecen sus bolitas. Desde cinco se muestra el total y «¡Seguimos jugando!». Al ganar, la cartilla cambia a dorado, conserva la figura y aparece confeti.
 
@@ -49,10 +51,10 @@ El ajuste se publicó en Hosting después de enviar Android 0.1.16 (17). Los sig
 | Números de las cuatro voces | 600 | −14,75 LUFS | −11,90 LUFS | −1,1 dBTP |
 | Avisos de cartilla y victoria | 10 | −16,60 LUFS | −12,38 LUFS | −1,3 dBTP |
 
-Todas las pistas conservaron su duración a centésimas de segundo. El [proceso de conversión](../app/web/cast-media.mjs) usa Vorbis de calidad 7 para web y AAC-LC de 128 kb/s para los números y 192 kb/s para los resultados en Cast. Para repetir una medición desde la raíz tras compilar, cambia la ruta por la pista que quieras comprobar.
+Todas las pistas conservaron su duración a centésimas de segundo. El [proceso de conversión](../app/tv/web/cast-media.mjs) usa Vorbis de calidad 7 para web y AAC-LC de 128 kb/s para los números y 192 kb/s para los resultados en Cast. Para repetir una medición desde la raíz tras compilar, cambia la ruta por la pista que quieras comprobar.
 
 ```powershell
-ffmpeg -hide_banner -nostats -i app/web/dist/cast/calls/jorge/05.m4a -af ebur128=peak=true:framelog=verbose -f null -
+ffmpeg -hide_banner -nostats -i app/tv/web/dist/cast/calls/jorge/05.m4a -af ebur128=peak=true:framelog=verbose -f null -
 ```
 
 Las pruebas con TV web y Cast simulado comprobaron que las voces terminan y la música recupera el volumen. Tras publicar se cotejaron el reproductor y una muestra de audios del servidor con los archivos locales.
@@ -71,22 +73,24 @@ La prueba de navegador simula la interfaz del SDK de Cast con CPU ralentizada, c
 
 ```powershell
 npm.cmd ci --prefix firebase --ignore-scripts
-npm.cmd ci --prefix app/web --ignore-scripts
+npm.cmd ci --prefix app/tv/web --ignore-scripts
 firebase.cmd emulators:exec --only database --project demo-fabringo "node --test --test-concurrency=1 firebase/rooms.test.mjs firebase/tv.test.mjs"
-npm.cmd --prefix app/web run build:demo
-firebase.cmd emulators:exec --only database,auth,hosting --project demo-fabringo "node --test --test-force-exit app/web/tv.test.mjs"
+npm.cmd --prefix app/tv/web run build:demo
+firebase.cmd emulators:exec --only database,auth,hosting --project demo-fabringo "node --test --test-force-exit app/tv/web/tv.test.mjs"
 ```
 
 Los casos negativos de permisos producen avisos `permission_denied`. Para una prueba real, la variable `TV_SMOKE=live` cambia la prueba del navegador al sitio publicado. Usa una sala nueva y dos identidades de prueba. Ejecuta el archivo desde la raíz.
 
 ## Publicación
 
-Los [cuatro PDF de cartillas](../cartillas/README.md#estado-y-archivos) están generados localmente y pendientes de publicación. El [script de compilación](../app/web/build.mjs) reconstruye `dist` en cada ejecución y todavía no incluye los PDF. Cuando se integren, conservar las rutas del visor y de Cast y copiar únicamente los PDF del catálogo de impresión. El procedimiento actual publica la web de TV y Cast.
+Hosting sirve el visor, el receptor Cast y sus recursos. Los [PDF de cartillas y su índice](../cartillas/README.md#estado-y-archivos) se descargan desde [GitHub Releases](https://github.com/Cajami/fabringo/releases/tag/cartillas-v1). El catálogo maestro permanece en el repositorio. La compilación web no incluye estos archivos.
 
-Genera una compilación de producción antes del despliegue. La compilación de prueba usa la misma carpeta `app/web/dist`. Para un cambio del visor o del receptor, publica solo Hosting. El audio y el logo se copian desde el proyecto Android.
+Los audios siguen en Firebase Hosting. El visor usa OGG y Cast usa M4A para los cantos. Cada pantalla solicita los números de la voz elegida a medida que salen. La última comprobación de los archivos de audio mostró `Cache-Control: max-age=3600`. Como mejora pendiente, evaluar nombres de archivo versionados y una caché más larga. No se ha cambiado el alojamiento de los audios.
+
+Genera una compilación de producción antes del despliegue. La compilación de prueba usa la misma carpeta `app/tv/web/dist`. Para un cambio del visor o del receptor, publica solo Hosting. El audio y el logo se copian desde el proyecto Android.
 
 ```powershell
-npm.cmd --prefix app/web run build
+npm.cmd --prefix app/tv/web run build
 if ($LASTEXITCODE -eq 0) {
     firebase.cmd deploy --only hosting --project fabringo-55657
 }
