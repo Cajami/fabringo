@@ -10,7 +10,7 @@ export async function buildInstalled(platform,main,options){
   await mkdir(res,{recursive:true})
   await build({...options,outfile:out+'/tv.js'})
   const html=(await readFile('index.html','utf8')).replace('./tv.js','./boot.js')
-    .replaceAll('alt="Fabringo"','alt="Fabringo TV"').replace('<title>Fabringo · Pantalla de TV</title>','<title>Fabringo TV</title>')
+    .replace('./favicon.png','./logo.png')
   await writeFile(out+'/index.html',html)
   for(const file of ['style.css','boot.js','fabri-miss.webp','fabri-win.webp'])
     await copyFile(file,out+'/'+file)

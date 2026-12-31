@@ -87,14 +87,25 @@ Hosting sirve el visor, el receptor Cast y sus recursos. Los [PDF de cartillas y
 
 Los audios siguen en Firebase Hosting. El visor usa OGG y Cast usa M4A para los cantos. Cada pantalla solicita los números de la voz elegida a medida que salen. La última comprobación de los archivos de audio mostró `Cache-Control: max-age=3600`. Como mejora pendiente, evaluar nombres de archivo versionados y una caché más larga. No se ha cambiado el alojamiento de los audios.
 
-Genera una compilación de producción antes del despliegue. La compilación de prueba usa la misma carpeta `app/tv/web/dist`. Para un cambio del visor o del receptor, publica solo Hosting. El audio y el logo se copian desde el proyecto Android.
+Genera una compilación de producción antes del despliegue. La compilación de prueba usa la misma carpeta `app/tv/web/dist`. Para un cambio del visor o del receptor, publica solo Hosting. El audio se copia del proyecto Android móvil. El logo y el icono de pestaña proceden de [Fabringo TV](../app/tv/brand/). La compilación añade una versión a sus URL según el contenido de cada imagen para renovar la caché del navegador y de Cast.
 
 ```powershell
 npm.cmd --prefix app/tv/web run build
 if ($LASTEXITCODE -eq 0) {
-    firebase.cmd deploy --only hosting --project fabringo-55657
+    # Mientras LG esté en pausa, excluir la cabecera de audio pendiente.
+    $config = Get-Content firebase.json -Raw | ConvertFrom-Json
+    $config.hosting.headers = @($config.hosting.headers | Where-Object { $_.headers.key -notcontains 'Access-Control-Allow-Origin' })
+    $tempConfig = "firebase.$([guid]::NewGuid()).json"
+    try {
+        $config | ConvertTo-Json -Depth 12 | Set-Content $tempConfig -Encoding utf8 -ErrorAction Stop
+        firebase.cmd deploy --config $tempConfig --only hosting --project fabringo-55657
+    } finally {
+        Remove-Item -LiteralPath $tempConfig -ErrorAction SilentlyContinue
+    }
 }
 ```
+
+El despliegue del logo de Fabringo TV conservó las cabeceras de producción. El comando anterior mantiene esa configuración durante la [pausa de LG](../app/tv/README.md#lg-webos). Desplegar directamente con el `firebase.json` del repositorio también habilitaría CORS para OGG y WAV.
 
 Tras desplegar, termina la transmisión y vuelve a iniciarla para cargar la nueva versión del receptor. Si se mantienen el ID, la URL y el protocolo, un cambio visual del receptor se distribuye desde Hosting sin recompilar Android. Si también cambian las reglas de `firebase/database.rules.json`, pruébalas en el emulador antes de desplegarlas con `firebase.cmd deploy --only database --project fabringo-55657`.
 

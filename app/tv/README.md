@@ -7,7 +7,7 @@ El móvil dirige el sorteo, conserva el historial y escanea las cartillas. La TV
 | Navegador | `web/dist/index.html` | [Hosting](https://fabringo-55657.web.app/) |
 | Chromecast | `web/dist/cast/index.html` | [Receptor publicado](https://fabringo-55657.web.app/cast/) |
 | Android TV y Google TV | `android/` | Producción en revisión, paquete independiente `com.cajami.fabringotv` |
-| LG webOS | `lg/appinfo.json` | IPK de pruebas |
+| LG webOS | `lg/appinfo.json` | IPK de pruebas 1.0.0 · Publicación en pausa |
 
 En Android el mínimo inicial es API 29. En LG el objetivo de pruebas inicial es webOS 22 en adelante. Queda pendiente validar el IPK en un televisor LG. Las versiones de TV son independientes del móvil.
 
@@ -23,7 +23,7 @@ Se verificaron el manifiesto de `com.cajami.fabringotv`, API mínima 29, objetiv
 
 Para regenerar el AAB, configura temporalmente `FABRINGO_SIGNING_PROPERTIES` como en la [guía de firma](../../README.md#release-para-google-play) y ejecuta desde la raíz `app/mobile/android/gradlew.bat -p app/tv/android --no-configuration-cache bundleRelease lintRelease`. Retira la variable al terminar. Verifica siempre la firma antes de copiar la salida de `app/tv/android/build/outputs/bundle/release/`. Sin propiedades de firma se genera un paquete sin firmar.
 
-El icono y el logo de [brand](brand/) se generaron con IA a partir de los diseños de Fabringo. Android TV y LG los incorporan en la compilación. La web pública, Google Cast y el móvil mantienen sus recursos originales.
+El icono y el logo de [brand](brand/) se generaron con IA a partir de los diseños de Fabringo. El navegador, Google Cast, Android TV y LG comparten el logo de Fabringo TV en la bienvenida, el tablero y la espera entre partidas. La pestaña del navegador usa el icono cuadrado de TV. El móvil conserva la marca Fabringo.
 
 ## Compilar desde la raíz
 
@@ -41,6 +41,13 @@ app/mobile/android/gradlew.bat -p app/tv/android assembleDebug lintDebug
 La salida es `app/tv/android/build/outputs/apk/debug/FabringoTV-debug.apk`. Instala solo en el televisor de pruebas elegido con `adb -s <destino> install -r app/tv/android/build/outputs/apk/debug/FabringoTV-debug.apk`. El WebView resuelve la interfaz desde los recursos del APK bajo el origen HTTPS de Fabringo. La ruta interna `/installed/` no requiere publicar una página nueva.
 
 ### LG webOS
+
+**Publicación en pausa.** Se conserva el proyecto para retomarlo cuando haya un televisor LG disponible. webOS 22 y posteriores son el objetivo de las pruebas. La compatibilidad sigue sin confirmar.
+
+1. Preparar el televisor con [Developer Mode](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) y conectarlo a la misma red que la computadora.
+2. Compilar e instalar el IPK. Antes de probar el audio, revisar el cambio pendiente de [Firebase Hosting](../../firebase/README.md).
+3. Comprobar la vinculación por QR, el tablero, las voces con y sin música, la verificación de cartillas y la desconexión. Probar el foco, las flechas, OK, Atrás y el puntero en los controles disponibles. El móvil dirige la partida.
+4. Preparar la ficha en [LG Seller Lounge](https://seller.lgappstv.com/), el recorrido de prueba desde el móvil y la [lista de comprobaciones de LG](https://webostv.developer.lge.com/distribute/app-self-checklist) con resultados reales antes de enviar a revisión.
 
 Con la CLI de webOS TV 3.2.6 y el perfil TV, desde la raíz del repositorio ejecuta lo siguiente.
 

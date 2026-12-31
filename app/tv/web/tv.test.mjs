@@ -21,6 +21,19 @@ async function trackMusic(page){
 const options=live?JSON.parse((await readFile('work/firebase-config.local.json','utf8')).replace(/^\uFEFF/,'')):
   {apiKey:'demo-only',projectId:'demo-fabringo',appId:'demo',databaseURL:'https://demo-fabringo.firebaseio.com'}
 const site=live?'https://fabringo-55657.web.app/':'http://127.0.0.1:5000/'
+async function checkBrand(page){
+  assert.equal(await page.title(),'Fabringo TV')
+  const logos=page.locator('#welcome img.logo, header img, #waiting img')
+  assert.equal(await logos.count(),3)
+  const url=new URL(await logos.first().getAttribute('src'),site)
+  assert.equal(url.pathname,'/logo.png')
+  assert.ok(await logos.evaluateAll((images,src)=>images.every(img=>
+    img.src===src&&img.alt==='Fabringo TV'&&img.naturalWidth>0),url.href))
+  const logo=await page.request.get(url.href)
+  assert.ok((await logo.body()).equals(await readFile(new URL('../brand/logo.png',import.meta.url))))
+  const icon=await page.request.get(await page.locator('link[rel=icon]').evaluate(el=>el.href))
+  assert.equal(icon.headers()['content-type'],'image/png')
+}
 test('Receptor instalado: compatibilidad, QR, audio y salida al segundo plano',{skip:live,timeout:60000},async t=>{
   const browser=await chromium.launch({args:['--mute-audio','--autoplay-policy=no-user-gesture-required']})
   t.after(()=>browser.close())
@@ -98,6 +111,7 @@ test('Cast simulado entrega una sola invitación privada y usa el tablero con au
     }}`
   }))
   await page.goto(site+'cast/')
+  await checkBrand(page)
   await page.waitForFunction(()=>window.invites?.length)
   const invitations=await page.evaluate(()=>window.invites)
   assert.equal(invitations.length,1)
@@ -248,6 +262,7 @@ test('TV con anfitrión, canto, verificación y desvinculación',{timeout:90000}
   await trackMusic(page)
   page.on('pageerror',e=>console.log('Browser error',e.name))
   await page.goto(live?'https://fabringo-55657.web.app/':'http://127.0.0.1:5000/')
+  await checkBrand(page)
   await page.screenshot({path:'work/tv-start.png'})
 
   await page.waitForSelector('#code:visible',{timeout:20000}).catch(async e=>{console.log(await page.innerText('#hint'));throw e})
